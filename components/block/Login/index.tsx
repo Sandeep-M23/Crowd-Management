@@ -3,8 +3,8 @@
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff } from 'lucide-react';
+import Image from 'next/image';
 import { useForm } from 'react-hook-form';
-import { Logo } from '@/components/shared/Logo';
 import { TextField } from '@/components/shared/TextField';
 import { useAuth } from '@/context/auth';
 import { useLoading } from '@/hooks/useLoading';
@@ -61,8 +61,8 @@ export const Login = () => {
 
         <section className='w-full max-w-[360px] overflow-hidden rounded-lg bg-white shadow-2xl'>
           {/* Card header */}
-          <div className='sidebar-bg flex h-[108px] items-center justify-center'>
-            <Logo />
+          <div className="flex h-[108px] items-center justify-center bg-[url('/assets/img/login-header.png')] bg-cover bg-center">
+            <Image src='/assets/logo/logo.png' alt='Kloudspot' width={331} height={95} priority className='h-auto w-[150px]' />
           </div>
 
           <form onSubmit={handleSubmit(onSubmit)} noValidate className='flex flex-col gap-5 p-6'>
