@@ -8,18 +8,21 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { TDemographicsPoint } from '@/@types/pages/overview.types';
+import type { TDemographicsPoint, TLoad } from '@/@types/pages/overview.types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type TDemographicsChart = {
-  data: TDemographicsPoint[];
-  loading: boolean;
+  data: TLoad<TDemographicsPoint[]>;
 };
 
 const MALE = '#7fb5ae';
 const FEMALE = '#b5e0dc';
 
-export const DemographicsChart = ({ data, loading }: TDemographicsChart) => (
+export const DemographicsChart = ({ data: load }: TDemographicsChart) => {
+  const loading = load.state === 'loading';
+  const data = load.state === 'ok' ? load.data : [];
+
+  return (
   <section className='rounded-lg bg-white p-4' aria-label='Demographics analysis'>
     <div className='flex items-center justify-between'>
       <h3 className='text-base font-medium'>Demographics Analysis</h3>
@@ -38,6 +41,10 @@ export const DemographicsChart = ({ data, loading }: TDemographicsChart) => (
     <div className='mt-3 h-[300px]'>
       {loading ? (
         <Skeleton className='h-full w-full' />
+      ) : load.state === 'error' ? (
+        <p className='flex h-full items-center justify-center text-sm text-muted'>
+          Could not load demographics.
+        </p>
       ) : data.length === 0 ? (
         <p className='flex h-full items-center justify-center text-sm text-muted'>
           No demographics data for this period.
@@ -79,3 +86,4 @@ export const DemographicsChart = ({ data, loading }: TDemographicsChart) => (
     </div>
   </section>
 );
+};

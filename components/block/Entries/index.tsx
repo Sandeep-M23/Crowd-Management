@@ -8,7 +8,7 @@ import { useSite } from '@/context/site';
 import { useLoading } from '@/hooks/useLoading';
 import { handleEntries } from '@/utils/apis/analytics';
 import { PAGE_SIZE } from '@/utils/constants/others/config';
-import { getRange } from '@/utils/helpers/others/date';
+import { getRange, todayInput } from '@/utils/helpers/others/date';
 import { EntriesTable } from './Sections/EntriesTable';
 
 export const Entries = () => {
@@ -54,7 +54,7 @@ export const Entries = () => {
       {/* Page header */}
       <div className='flex items-center justify-between'>
         <h2 className='text-xl font-medium'>Crowd Entries</h2>
-        <DateRangeSelect value={range} onChange={setRange} />
+        <DateRangeSelect value={range} onChange={setRange} max={todayInput(site?.timezone ?? 'UTC')} />
       </div>
 
       <EntriesTable

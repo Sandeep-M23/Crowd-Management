@@ -1,18 +1,27 @@
 import { TrendingDown, TrendingUp } from 'lucide-react';
-import type { TSummary } from '@/@types/pages/overview.types';
+import type { TStat, TSummary } from '@/@types/pages/overview.types';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatDwell } from '@/utils/helpers/others/date';
 import { cn } from '@/utils/helpers/others/cn';
+import { formatDwell } from '@/utils/helpers/others/date';
 
 type TSummaryCards = {
-  summary: TSummary | null;
+  summary: TSummary;
   liveOccupancy: number | null;
-  loading: boolean;
+  isToday: boolean;
 };
 
-type TStat = { label: string; value: string; change: number };
+type TStatBlock = {
+  label: string;
+  stat: TStat;
+  format: (value: number) => string;
+  against: string;
+  override?: number | null;
+};
 
-const Change = ({ change }: { change: number }) => {
+const Change = ({ change, against }: { change: number | null; against: string }) => {
+  // The comparison loads separately, so it may arrive after the value
+  if (change === null) return <Skeleton className='mt-3 h-10 w-36' />;
+
   const up = change >= 0;
   const Icon = up ? TrendingUp : TrendingDown;
 
@@ -20,52 +29,66 @@ const Change = ({ change }: { change: number }) => {
     <p className='mt-3 flex flex-col gap-1 text-sm'>
       <Icon size={18} className={cn(up ? 'text-emerald-500' : 'text-red-600')} />
       <span>
-        {Math.abs(change)}% {up ? 'More' : 'Less'} than yesterday
+        {Math.abs(change)}% {up ? 'More' : 'Less'} than {against}
       </span>
     </p>
   );
 };
 
-const Stat = ({ label, value, change }: TStat) => (
-  <div className='flex-1'>
-    <h3 className='text-[15px] font-medium'>{label}</h3>
-    <p className='mt-2 text-2xl font-medium'>{value}</p>
-    <Change change={change} />
-  </div>
-);
+const StatBlock = ({ label, stat, format, against, override }: TStatBlock) => {
+  const value = override ?? (stat.value.state === 'ok' ? stat.value.data : null);
 
-export const SummaryCards = ({ summary, liveOccupancy, loading }: TSummaryCards) => {
-  if (loading || !summary) {
-    return (
-      <div className='grid gap-4 lg:grid-cols-[2fr_1fr]'>
-        <Skeleton className='h-[136px] rounded-lg' />
-        <Skeleton className='h-[136px] rounded-lg' />
-      </div>
-    );
-  }
+  return (
+    <div className='flex-1'>
+      <h3 className='text-[15px] font-medium'>{label}</h3>
+
+      {value !== null ? (
+        <p className='mt-2 text-2xl font-medium'>{format(value)}</p>
+      ) : stat.value.state === 'error' ? (
+        <p className='mt-2 text-2xl font-medium text-muted'>--</p>
+      ) : (
+        <Skeleton className='mt-2 h-8 w-28' />
+      )}
+
+      {stat.value.state === 'error' && override == null ? (
+        <p className='mt-3 text-sm text-muted'>Could not load</p>
+      ) : (
+        <Change change={stat.change} against={against} />
+      )}
+    </div>
+  );
+};
+
+export const SummaryCards = ({ summary, liveOccupancy, isToday }: TSummaryCards) => {
+  const against = isToday ? 'yesterday' : 'the day before';
+  const round = (v: number) => Math.round(v).toLocaleString();
 
   return (
     <div className='grid gap-4 lg:grid-cols-[2fr_1fr]'>
       {/* Live occupancy and footfall share one card with a divider */}
       <div className='flex rounded-lg bg-white p-4'>
-        <Stat
-          label='Live Occupancy'
-          value={String(liveOccupancy ?? summary.liveOccupancy)}
-          change={summary.liveOccupancyChange}
+        <StatBlock
+          label={isToday ? 'Live Occupancy' : 'Last Occupancy'}
+          stat={summary.liveOccupancy}
+          format={round}
+          against={against}
+          override={liveOccupancy}
         />
         <span className='mx-4 w-px bg-line' aria-hidden='true' />
-        <Stat
-          label="Today's Footfall"
-          value={summary.footfall.toLocaleString()}
-          change={summary.footfallChange}
+        <StatBlock
+          label={isToday ? "Today's Footfall" : 'Footfall'}
+          stat={summary.footfall}
+          format={round}
+          against={against}
         />
       </div>
 
       <div className='flex rounded-lg bg-white p-4'>
-        <Stat
+        <StatBlock
           label='Avg Dwell Time'
-          value={formatDwell(summary.avgDwellMinutes)}
-          change={summary.avgDwellChange}
+          stat={summary.avgDwell}
+          format={formatDwell}
+          against={against}
         />
       </div>
     </div>

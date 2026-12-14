@@ -65,7 +65,7 @@ export const EntriesTable = ({ records, timezone, loading, rows }: TEntriesTable
                   {r.personName}
                 </span>
               </td>
-              <td className='px-6'>{r.gender ?? '--'}</td>
+              <td className='px-6 capitalize'>{r.gender ?? '--'}</td>
               <td className='px-6'>{formatClock(r.entryUtc, timezone)}</td>
               <td className='px-6'>{r.exitUtc ? formatClock(r.exitUtc, timezone) : '--'}</td>
               <td className='px-6'>

@@ -1,12 +1,11 @@
 'use client';
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
-import type { TDemographicsPoint } from '@/@types/pages/overview.types';
+import type { TDemographicsPoint, TLoad } from '@/@types/pages/overview.types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type TDemographicsDonut = {
-  data: TDemographicsPoint[];
-  loading: boolean;
+  data: TLoad<TDemographicsPoint[]>;
 };
 
 const MALE = '#7fb5ae';
@@ -24,7 +23,9 @@ const Person = ({ color, wide }: { color: string; wide?: boolean }) => (
   </svg>
 );
 
-export const DemographicsDonut = ({ data, loading }: TDemographicsDonut) => {
+export const DemographicsDonut = ({ data: load }: TDemographicsDonut) => {
+  const loading = load.state === 'loading';
+  const data = load.state === 'ok' ? load.data : [];
   const male = data.reduce((sum, d) => sum + d.male, 0);
   const female = data.reduce((sum, d) => sum + d.female, 0);
   const total = male + female;
@@ -37,6 +38,10 @@ export const DemographicsDonut = ({ data, loading }: TDemographicsDonut) => {
 
       {loading ? (
         <Skeleton className='mx-auto mt-6 h-[190px] w-[190px] rounded-full' />
+      ) : load.state === 'error' ? (
+        <p className='flex h-[260px] items-center justify-center text-sm text-muted'>
+          Could not load demographics.
+        </p>
       ) : total === 0 ? (
         <p className='flex h-[260px] items-center justify-center text-sm text-muted'>
           No demographics data for this period.

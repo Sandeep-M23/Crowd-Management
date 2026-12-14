@@ -16,6 +16,19 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
+// A gateway timeout on a slow analytics call is retried once, since the server usually has the result ready by then
+http.interceptors.response.use(
+  (res) => res,
+  (error) => {
+    const config = error?.config;
+    if (error?.response?.status === 504 && config && !config.retried) {
+      config.retried = true;
+      return http.request(config);
+    }
+    return Promise.reject(error);
+  },
+);
+
 // An expired or invalid session clears the cookie and returns to the login page
 http.interceptors.response.use(
   (res) => res,

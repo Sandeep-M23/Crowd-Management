@@ -9,12 +9,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import type { TTrendPoint } from '@/@types/pages/overview.types';
+import type { TLoad, TTrendPoint } from '@/@types/pages/overview.types';
 import { Skeleton } from '@/components/ui/skeleton';
 
 type TOccupancyChart = {
-  data: TTrendPoint[];
-  loading: boolean;
+  data: TLoad<TTrendPoint[]>;
   live: boolean;
 };
 
@@ -39,7 +38,11 @@ const LiveLabel = ({ viewBox }: { viewBox?: { x: number; y: number } }) => {
   );
 };
 
-export const OccupancyChart = ({ data, loading, live }: TOccupancyChart) => (
+export const OccupancyChart = ({ data: load, live }: TOccupancyChart) => {
+  const loading = load.state === 'loading';
+  const data = load.state === 'ok' ? load.data : [];
+
+  return (
   <section className='rounded-lg bg-white p-4' aria-label='Overall occupancy'>
     <div className='flex items-center justify-between'>
       <h3 className='text-base font-medium'>Overall Occupancy</h3>
@@ -52,6 +55,10 @@ export const OccupancyChart = ({ data, loading, live }: TOccupancyChart) => (
     <div className='mt-3 h-[260px]'>
       {loading ? (
         <Skeleton className='h-full w-full' />
+      ) : load.state === 'error' ? (
+        <p className='flex h-full items-center justify-center text-sm text-muted'>
+          Could not load occupancy.
+        </p>
       ) : data.length === 0 ? (
         <p className='flex h-full items-center justify-center text-sm text-muted'>
           No occupancy data for this period.
@@ -103,3 +110,4 @@ export const OccupancyChart = ({ data, loading, live }: TOccupancyChart) => (
     </div>
   </section>
 );
+};
