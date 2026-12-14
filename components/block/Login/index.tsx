@@ -45,15 +45,12 @@ export const Login = () => {
 
   return (
     <main className='relative flex min-h-screen items-center justify-center overflow-hidden bg-[#1c2523] px-6'>
-      {/* Placeholder backdrop until the office photo is available */}
+      {/* Office photo with a dark overlay so the headline stays readable */}
       <div
         aria-hidden='true'
-        className='absolute inset-0 bg-[radial-gradient(ellipse_at_25%_30%,#3b4a47_0%,#1c2523_55%,#0f1514_100%)]'
+        className="absolute inset-0 bg-[url('/assets/img/login-wrapper.png')] bg-cover bg-center"
       />
-      <div
-        aria-hidden='true'
-        className='absolute inset-0 opacity-20 [background-image:linear-gradient(#ffffff14_1px,transparent_1px),linear-gradient(90deg,#ffffff14_1px,transparent_1px)] [background-size:56px_56px]'
-      />
+      <div aria-hidden='true' className='absolute inset-0 bg-black/60' />
 
       <div className='relative flex w-full max-w-[1100px] items-center justify-between gap-12 max-lg:flex-col max-lg:gap-8'>
         <h1 className='max-w-md text-4xl font-medium leading-tight text-white max-lg:text-center max-lg:text-3xl'>
