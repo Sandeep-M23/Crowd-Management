@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Cookies from 'js-cookie';
 import { io } from 'socket.io-client';
-import { SOCKET_URL, USE_MOCK } from '@/utils/constants/others/config';
+import { SOCKET_URL } from '@/utils/constants/others/config';
 import { COOKIES } from '@/utils/constants/others/cookies';
 
 type TUseSocket = {
@@ -15,7 +15,7 @@ type TUseSocket = {
 // One websocket connection per mounted provider; listeners are removed on cleanup
 export const useSocket = ({ enabled, onAlert, onLiveOccupancy }: TUseSocket) => {
   useEffect(() => {
-    if (!enabled || USE_MOCK) return;
+    if (!enabled) return;
 
     const socket = io(SOCKET_URL, {
       transports: ['websocket'],

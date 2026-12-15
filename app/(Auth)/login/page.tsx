@@ -11,7 +11,7 @@ export default function LoginPage() {
       />
       <div aria-hidden='true' className='absolute inset-0 bg-black/60' />
 
-      <div className='relative flex w-full max-w-[1100px] items-center justify-between gap-12 max-lg:flex-col max-lg:gap-8'>
+      <div className='relative flex w-full max-w-[1000px] items-center justify-between gap-12 max-lg:flex-col max-lg:gap-8'>
         <h1 className='max-w-xl text-4xl font-medium leading-tight text-white max-lg:text-center max-lg:text-3xl'>
           Welcome to the
           <br />

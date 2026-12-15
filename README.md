@@ -29,9 +29,6 @@ Open http://localhost:3000 and sign in with the credentials you were given.
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_BASE_URL` | REST API base URL | `https://hiring-dev.internal.kloudspot.com/api` |
 | `NEXT_PUBLIC_SOCKET_URL` | Socket.IO server | `https://hiring-dev.internal.kloudspot.com` |
-| `NEXT_PUBLIC_USE_MOCK` | Run on generated data (login accepts any credentials) | `false` |
-
-Mock mode exists because the staging analytics return zeros until the live simulation is running. It is meant for local development only and should stay off in production.
 
 ### Scripts
 
@@ -59,7 +56,7 @@ utils/
   constants/others/       paths, cookie names, page titles, config
   forms/                  zod schemas and defaults
   helpers/others/         date, socket payload parsing, class names
-  services/               axios client, error toasts, mock data
+  services/               axios client, error toasts
 middleware.ts             redirects unauthenticated users to /login
 ```
 
