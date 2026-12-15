@@ -9,6 +9,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import { toast } from 'sonner';
 
 export const Sidebar = () => {
   const pathname = usePathname();
@@ -37,7 +38,12 @@ export const Sidebar = () => {
       </svg>
 
       {/* Brand and toggle */}
-      <div className={cn('relative flex h-16 items-center px-5', collapsed ? 'justify-center px-0' : 'justify-between')}>
+      <div
+        className={cn(
+          'relative flex h-16 items-center px-5',
+          collapsed ? 'justify-center px-0' : 'justify-between',
+        )}
+      >
         <Logo showText={!collapsed} />
         {!collapsed && (
           <button
@@ -91,7 +97,10 @@ export const Sidebar = () => {
       {/* Logout */}
       <button
         type='button'
-        onClick={signOut}
+        onClick={() => {
+          toast.success('Logging out…');
+          signOut();
+        }}
         className={cn(
           'relative mt-auto mb-6 flex items-center gap-4 px-7 text-base tracking-[-0.01em] text-white/90 hover:text-white',
           collapsed && 'justify-center px-0',
