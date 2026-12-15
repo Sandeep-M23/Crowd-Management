@@ -74,7 +74,7 @@ export const LoginForm = () => {
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             className='text-gray-700'
           >
-            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            {showPassword ? <Eye size={20} /> : <EyeOff size={20} />}
           </button>
         }
         {...register('password')}
