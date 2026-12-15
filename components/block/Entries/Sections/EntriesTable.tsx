@@ -1,20 +1,12 @@
-import type { TEntryRecord } from '@/@types/pages/entries.types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/utils/helpers/others/cn';
 import { formatClock, formatDwellClock } from '@/utils/helpers/others/date';
-
-type TEntriesTable = {
-  records: TEntryRecord[];
-  timezone: string;
-  loading: boolean;
-  error: boolean;
-  // True while the previous page is still shown and the next one loads
-  refreshing: boolean;
-  onRetry: () => void;
-  rows: number;
-};
+import type { TEntriesTable } from '@/@types/components/entries.types';
 
 const COLUMNS = ['Name', 'Sex', 'Entry', 'Exit', 'Dwell Time'];
+
+// Column widths taken from the design
+const COLUMN_WIDTHS = ['19%', '20%', '20%', '20%', '21%'];
 
 const initials = (name: string) =>
   name
@@ -35,26 +27,31 @@ export const EntriesTable = ({
 }: TEntriesTable) => (
   <div
     className={cn(
-      'overflow-x-auto rounded-lg border border-gray-300 bg-white transition-opacity',
+      'overflow-x-auto rounded-lg border border-[#1a1a1a]/10 bg-white transition-opacity',
       refreshing && 'opacity-60',
     )}
     aria-busy={loading || refreshing}
   >
-    <table className='w-full min-w-[720px] text-left text-sm'>
-      <thead className='bg-gray-200'>
+    <table className='w-full min-w-[720px] table-fixed text-left text-sm'>
+      <colgroup>
+        {COLUMN_WIDTHS.map((w, i) => (
+          <col key={i} style={{ width: w }} />
+        ))}
+      </colgroup>
+      <thead className='bg-line'>
         <tr>
           {COLUMNS.map((c) => (
-            <th key={c} scope='col' className='px-6 py-[17px] font-semibold first:w-[26%]'>
+            <th key={c} scope='col' className='h-[54px] px-6 font-semibold text-[#0d0d0d]'>
               {c}
             </th>
           ))}
         </tr>
       </thead>
 
-      <tbody className='text-gray-600'>
+      <tbody className='text-[#696974]'>
         {loading &&
           Array.from({ length: rows }, (_, i) => (
-            <tr key={i} className='border-t border-gray-200'>
+            <tr key={i} className='border-t border-line'>
               <td colSpan={COLUMNS.length} className='px-6 py-3'>
                 <Skeleton className='h-6 w-full' />
               </td>
@@ -82,7 +79,7 @@ export const EntriesTable = ({
 
         {!loading &&
           records.map((r) => (
-            <tr key={`${r.personId}-${r.entryUtc}`} className='h-[49px] border-t border-gray-200'>
+            <tr key={`${r.personId}-${r.entryUtc}`} className='h-[49px] border-t border-line'>
               <td className='px-6'>
                 <span className='flex items-center gap-2'>
                   {/* Avatar placeholder */}

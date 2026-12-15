@@ -1,8 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { TRangePayload } from '@/@types/api/analytics.types';
-import type { TSite } from '@/@types/api/sites.types';
 import {
   handleDemographics,
   handleDwell,
@@ -12,16 +10,7 @@ import {
 import { REFRESH_MS } from '@/utils/constants/others/config';
 import { QUERY_KEYS } from '@/utils/constants/others/queryKeys';
 import { getDayWindow, isLiveDay } from '@/utils/helpers/others/date';
-
-type TDayQuery = {
-  site: TSite | null;
-  // The day as YYYY-MM-DD in the site's timezone
-  date: string;
-  // For the "same time yesterday" side of a comparison
-  matchToday?: boolean;
-};
-
-type TFetcher<T> = (args: { payload: TRangePayload; signal?: AbortSignal }) => Promise<T>;
+import type { TDayQuery, TFetcher } from '@/@types/hooks/queries.types';
 
 // The key holds the day, not timestamps, so the cache hits. The window is worked out when the request runs.
 // A finished day never changes and is kept forever; a live day refreshes every minute while the tab is visible.

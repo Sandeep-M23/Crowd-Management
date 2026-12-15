@@ -16,9 +16,8 @@ export type TLoad<T> = { state: 'loading' } | { state: 'error' } | { state: 'ok'
 
 export type TStat = {
   value: TLoad<number>;
-  // Percentage against the previous day; null while that comparison loads,
-  // 'none' when the previous day has nothing to compare against
-  change: number | 'none' | null;
+  // Percentage against the previous day; null while that comparison loads
+  change: number | null;
 };
 
 export type TSummary = {
@@ -27,5 +26,12 @@ export type TSummary = {
   avgDwell: TStat;
 };
 
-export type TTrendPoint = { label: string; value: number };
+export type TTrendPoint = { ts: number; value: number };
 export type TDemographicsPoint = { label: string; male: number; female: number };
+
+// Time axis covering a whole day, so a chart for today keeps room for the hours still to come
+export type TDayAxis = {
+  tz: string;
+  domain: [number, number];
+  ticks: number[];
+};

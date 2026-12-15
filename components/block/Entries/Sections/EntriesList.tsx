@@ -1,16 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { DateRangeSelect } from '@/components/shared/DateRangeSelect';
 import { Pagination } from '@/components/shared/Pagination';
 import { useSite } from '@/context/site';
 import { useEntries } from '@/hooks/queries/useEntries';
 import { PAGE_SIZE } from '@/utils/constants/others/config';
-import { resolveDate, todayDate } from '@/utils/helpers/others/date';
-import { EntriesTable } from './Sections/EntriesTable';
+import { resolveDate } from '@/utils/helpers/others/date';
+import { EntriesTable } from './EntriesTable';
 
-export const Entries = () => {
-  const { site, range, setRange } = useSite();
+// The table and its pagination share the page number, so they are the one interactive part of the page
+export const EntriesList = () => {
+  const { site, range } = useSite();
   const tz = site?.timezone ?? 'UTC';
   const date = resolveDate(range, tz);
 
@@ -27,13 +27,7 @@ export const Entries = () => {
   });
 
   return (
-    <div className='flex flex-col gap-4'>
-      {/* Page header */}
-      <div className='flex items-center justify-between'>
-        <h2 className='text-xl font-medium'>Crowd Entries</h2>
-        <DateRangeSelect value={range} onChange={setRange} max={todayDate(tz)} />
-      </div>
-
+    <>
       <EntriesTable
         records={data?.records ?? []}
         timezone={tz}
@@ -49,6 +43,6 @@ export const Entries = () => {
         totalPages={Math.max(data?.totalPages ?? 1, 1)}
         onChange={(next) => setPaging({ scope, page: next })}
       />
-    </div>
+    </>
   );
 };

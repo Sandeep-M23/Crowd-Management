@@ -1,7 +1,8 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { Bell, Check, ChevronDown, MapPin } from 'lucide-react';
+import { Bell, Check, ChevronDown } from 'lucide-react';
 import { useAlerts } from '@/context/alerts';
 import { useSite } from '@/context/site';
 import { cn } from '@/utils/helpers/others/cn';
@@ -23,9 +24,9 @@ export const Topbar = () => {
   }, []);
 
   return (
-    <header className='flex h-16 shrink-0 items-center gap-4 border-b border-line bg-white px-6'>
-      <h1 className='text-lg font-medium tracking-tight'>Crowd Solutions</h1>
-      <span className='h-6 w-px bg-gray-400' aria-hidden='true' />
+    <header className='flex h-16 shrink-0 items-center border-b border-line bg-white px-3'>
+      <h1 className='text-[19px] font-medium'>Crowd Solutions</h1>
+      <span className='ml-[27px] mr-[22px] h-6 w-px bg-gray-400' aria-hidden='true' />
 
       {/* Site selector */}
       <div ref={menuRef} className='relative'>
@@ -35,9 +36,9 @@ export const Topbar = () => {
           aria-haspopup='listbox'
           aria-expanded={menuOpen}
           disabled={loading || sites.length === 0}
-          className='flex h-9 min-w-[158px] items-center gap-2 rounded-md border border-gray-400 px-3 text-[15px] disabled:opacity-60'
+          className='flex h-[35px] min-w-[158px] items-center gap-2 rounded-lg border border-[#1e1e1f] px-3 text-base disabled:opacity-60'
         >
-          <MapPin size={16} fill='currentColor' />
+          <Image src='/assets/svg/topbar-location.svg' alt='' width={16} height={16} />
           <span className='flex-1 text-left'>{site?.name ?? (loading ? 'Loading…' : 'No site')}</span>
           <ChevronDown size={16} />
         </button>
@@ -63,9 +64,9 @@ export const Topbar = () => {
         )}
       </div>
 
-      <div className='ml-auto flex items-center gap-5'>
+      <div className='ml-auto flex items-center gap-[22px]'>
         {/* Language toggle (visual only for now) */}
-        <div className='flex h-11 items-center rounded-full border border-line p-1 shadow-sm' role='group' aria-label='Language'>
+        <div className='flex h-[47px] items-center rounded-full border border-[#e2e2ea] bg-white p-[6.5px]' role='group' aria-label='Language'>
           {(['en', 'ar'] as const).map((l) => (
             <button
               key={l}
@@ -74,7 +75,7 @@ export const Topbar = () => {
               aria-pressed={lang === l}
               className={cn(
                 'flex h-8 w-8 items-center justify-center rounded-full text-sm',
-                lang === l ? 'bg-primary text-white' : 'text-ink',
+                lang === l ? 'bg-accent text-white' : 'text-[#44444f]',
               )}
             >
               {l === 'en' ? 'En' : 'ع'}
@@ -85,7 +86,9 @@ export const Topbar = () => {
         {/* Notifications */}
         <button type='button' onClick={() => setOpen(true)} aria-label='Open alerts' className='relative text-ink'>
           <Bell size={24} strokeWidth={1.5} />
-          {unread && <span className='absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-red-500' />}
+          {unread && (
+            <Image src='/assets/svg/topbar-alert-dot.svg' alt='' width={8} height={8} className='absolute right-0 top-0' />
+          )}
         </button>
 
         {/* Avatar placeholder */}

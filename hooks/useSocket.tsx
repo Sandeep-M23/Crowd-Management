@@ -1,23 +1,22 @@
 'use client';
 
-import { useEffect } from 'react';
 import Cookies from 'js-cookie';
+import { useEffect } from 'react';
 import { io } from 'socket.io-client';
-import { SOCKET_URL } from '@/utils/constants/others/config';
+
+import type { TUseSocket } from '@/@types/hooks/socket.types';
 import { COOKIES } from '@/utils/constants/others/cookies';
 
-type TUseSocket = {
-  enabled: boolean;
-  onAlert: (data: unknown) => void;
-  onLiveOccupancy: (data: unknown) => void;
-};
-
 // One websocket connection per mounted provider; listeners are removed on cleanup
-export const useSocket = ({ enabled, onAlert, onLiveOccupancy }: TUseSocket) => {
+export const useSocket = ({
+  enabled,
+  onAlert,
+  onLiveOccupancy,
+}: TUseSocket) => {
   useEffect(() => {
     if (!enabled) return;
 
-    const socket = io(SOCKET_URL, {
+    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL, {
       transports: ['websocket'],
       auth: { token: Cookies.get(COOKIES.AUTH_TOKEN) },
     });

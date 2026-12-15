@@ -27,3 +27,7 @@ export type TEntriesResponse = {
   pageSize: number;
   records: TEntryRecord[];
 };
+
+// Arguments of the analytics API functions; the signal lets a request be cancelled
+export type TRangeCall = TCallOptions & { payload: TRangePayload };
+export type TEntriesCall = TCallOptions & { payload: TEntriesPayload };

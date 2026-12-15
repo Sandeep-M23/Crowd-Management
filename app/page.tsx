@@ -1,7 +1,11 @@
-import { redirect } from 'next/navigation';
-import { PATH } from '@/utils/constants/others/paths';
+const Home = () => {
+  return (
+    <div className='flex justify-center items-center h-screen'>
+      <h1 className='flex items-center justify-center text-[8rem] font-bold'>
+        KloudSpot
+      </h1>
+    </div>
+  );
+};
 
-// Middleware also handles this, so the redirect only covers direct renders
-export default function Home() {
-  redirect(PATH.OVERVIEW);
-}
+export default Home;

@@ -1,4 +1,4 @@
-import type { TLoginForm } from '@/utils/forms/schemas';
+import type { TLoginForm } from '@/@types/forms/login.types';
 
 export const loginDefaults: TLoginForm = {
   email: '',

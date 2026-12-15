@@ -1,6 +1,6 @@
 import { forwardRef, useId } from 'react';
 import { cn } from '@/utils/helpers/others/cn';
-import type { TTextField } from './TextField.types';
+import type { TTextField } from '@/@types/components/text-field.types';
 
 // Outlined input whose label sits on the top border, as in the design
 export const TextField = forwardRef<HTMLInputElement, TTextField>(
@@ -13,7 +13,7 @@ export const TextField = forwardRef<HTMLInputElement, TTextField>(
         <div
           className={cn(
             'relative flex h-11 items-center rounded border bg-white px-3 focus-within:border-primary has-[input:disabled]:bg-gray-100 has-[input:disabled]:text-gray-500',
-            error ? 'border-red-500' : 'border-gray-300',
+            error ? 'border-red-500' : 'border-[#e7e7e7]',
           )}
         >
           <label htmlFor={id} className='absolute -top-2 left-2 bg-white px-1 text-xs text-gray-600'>

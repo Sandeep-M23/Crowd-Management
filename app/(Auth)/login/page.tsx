@@ -1,7 +1,7 @@
 import { LoginForm } from '@/components/block/Login/LoginForm';
 import Image from 'next/image';
 
-export default function LoginPage() {
+const LoginPage = () => {
   return (
     <main className='relative flex min-h-screen items-center justify-center overflow-hidden bg-[#1c2523] px-6'>
       {/* Office photo with a dark overlay so the headline stays readable */}
@@ -9,10 +9,10 @@ export default function LoginPage() {
         aria-hidden='true'
         className="absolute inset-0 bg-[url('/assets/img/login-wrapper.png')] bg-cover bg-center"
       />
-      <div aria-hidden='true' className='absolute inset-0 bg-black/60' />
+      <div aria-hidden='true' className='absolute inset-0 bg-black/40' />
 
-      <div className='relative flex w-full max-w-[1000px] items-center justify-between gap-12 max-lg:flex-col max-lg:gap-8'>
-        <h1 className='max-w-xl text-4xl font-medium leading-tight text-white max-lg:text-center max-lg:text-3xl'>
+      <div className='relative flex w-full max-w-[1110px] items-center justify-between gap-12 max-lg:flex-col max-lg:gap-8'>
+        <h1 className='max-w-xl text-[34px] font-medium leading-tight text-white max-lg:text-center max-lg:text-3xl'>
           Welcome to the
           <br />
           Crowd Management System
@@ -20,7 +20,7 @@ export default function LoginPage() {
 
         <section className='w-full max-w-[360px] overflow-hidden rounded-lg bg-white shadow-2xl'>
           {/* Card header */}
-          <div className="flex h-[100px] items-center justify-center bg-[url('/assets/img/login-header.png')] bg-cover bg-center">
+          <div className="flex h-[109px] items-center justify-center bg-[url('/assets/img/login-header.png')] bg-cover bg-center">
             <Image
               src='/assets/logo/logo.png'
               alt='Kloudspot'
@@ -36,4 +36,6 @@ export default function LoginPage() {
       </div>
     </main>
   );
-}
+};
+
+export default LoginPage;

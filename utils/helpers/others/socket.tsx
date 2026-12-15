@@ -1,7 +1,6 @@
 import type { TSeverity } from '@/@types/api/sites.types';
 import type { TAlertItem } from '@/@types/pages/overview.types';
-
-type TRaw = Record<string, unknown>;
+import type { TRaw } from '@/@types/helpers/socket.types';
 
 // Narrows an unknown payload to a plain object, or null when it is anything else
 const asRecord = (data: unknown): TRaw | null =>

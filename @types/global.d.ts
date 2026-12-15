@@ -1,3 +1,5 @@
+declare module '*.css';
+
 type TChildren = {
   children: React.ReactNode;
 };

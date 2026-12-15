@@ -3,9 +3,10 @@
 import { TextField } from '@/components/shared/TextField';
 import { useAuth } from '@/context/auth';
 import { handleUserLogin } from '@/utils/apis/auth';
-import { isApiError } from '@/utils/services/apiError';
+import { getErrorStatus } from '@/utils/services/axios/error';
 import { loginDefaults } from '@/utils/forms/defaults';
-import { loginSchema, type TLoginForm } from '@/utils/forms/schemas';
+import { loginSchema } from '@/utils/forms/schemas';
+import type { TLoginForm } from '@/@types/forms/login.types';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
@@ -33,7 +34,7 @@ export const LoginForm = () => {
   });
 
   const formError = login.error
-    ? isApiError(login.error) && login.error.status === 401
+    ? getErrorStatus(login.error) === 401
       ? 'Invalid login ID or password.'
       : 'Unable to sign in right now. Please try again.'
     : '';
@@ -43,7 +44,7 @@ export const LoginForm = () => {
       onSubmit={handleSubmit((values) => login.mutate(values))}
       noValidate
       aria-busy={login.isPending}
-      className='flex flex-col gap-5 p-6'
+      className='flex flex-col gap-[22px] px-6 pb-6 pt-[25px]'
     >
       <TextField
         label='Email'
@@ -91,7 +92,7 @@ export const LoginForm = () => {
       <button
         type='submit'
         disabled={login.isPending}
-        className='flex h-[42px] items-center justify-center gap-2 rounded-md bg-primary text-base text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-70'
+        className='-mt-1.5 flex h-[42px] items-center justify-center gap-2 rounded-lg bg-primary text-base text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-70'
       >
         {login.isPending ? (
           <>

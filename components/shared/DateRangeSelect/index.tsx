@@ -1,9 +1,10 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { Calendar, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { formatRangeLabel } from '@/utils/helpers/others/date';
-import type { TDateRangeSelect } from './DateRangeSelect.types';
+import type { TDateRangeSelect } from '@/@types/components/date-range-select.types';
 
 const PRESETS = [
   { key: 'today', label: 'Today' },
@@ -30,9 +31,9 @@ export const DateRangeSelect = ({ value, onChange, max }: TDateRangeSelect) => {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup='dialog'
         aria-expanded={open}
-        className='flex h-10 w-[200px] items-center gap-2 rounded border border-gray-300 bg-white px-3 text-[15px]'
+        className='flex h-10 w-[200px] items-center gap-2 rounded-lg border border-[#d2d4d9] bg-white px-3 text-base'
       >
-        <Calendar size={18} strokeWidth={1.6} />
+        <Image src='/assets/svg/calendar.svg' alt='' width={16} height={16} />
         {formatRangeLabel(value)}
       </button>
 

@@ -1,6 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cn } from '@/utils/helpers/others/cn';
-import type { TPagination } from './Pagination.types';
+import type { TPagination } from '@/@types/components/pagination.types';
 
 // Shows every page for short lists, otherwise first, last and a window around the current page
 const getPages = (page: number, total: number): (number | 'gap')[] => {
@@ -23,7 +23,7 @@ export const Pagination = ({ page, totalPages, onChange }: TPagination) => {
   if (totalPages <= 1) return null;
 
   return (
-    <nav aria-label='Pagination' className='flex items-center justify-center gap-4 py-5 text-sm'>
+    <nav aria-label='Pagination' className='flex items-center justify-center gap-4 py-0.5 text-sm'>
       <button
         type='button'
         aria-label='Previous page'

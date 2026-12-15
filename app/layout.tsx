@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { IBM_Plex_Sans } from 'next/font/google';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/context/auth';
+import { SplashGate } from '@/components/shared/SplashScreen/SplashGate';
 import { QueryProvider } from '@/context/query';
 import './globals.css';
 
@@ -21,7 +22,8 @@ export default function RootLayout({ children }: TChildren) {
     <html lang='en'>
       <body className={`${plex.variable} font-sans antialiased`}>
         <QueryProvider>
-          <AuthProvider>{children}</AuthProvider>
+          <SplashGate />
+        <AuthProvider>{children}</AuthProvider>
         </QueryProvider>
         <Toaster position='top-right' richColors />
       </body>

@@ -4,7 +4,7 @@ export type TEntryRecord = {
   zoneId?: string;
   zoneName?: string;
   severity?: string;
-  // Not in the Swagger contract; shown when the backend starts returning it
+  // Returned by the API but missing from the Swagger contract
   gender?: string;
   entryUtc: number;
   entryLocal?: string;

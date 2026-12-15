@@ -1,21 +1,17 @@
 'use client';
 
 import { useMemo } from 'react';
-import type { TSite } from '@/@types/api/sites.types';
-import type {
-  TDateRangeKey,
-  TLoad,
-  TStat,
-  TSummary,
-} from '@/@types/pages/overview.types';
+import type { TDayAxis, TLoad, TStat, TSummary } from '@/@types/pages/overview.types';
 import {
   useDemographics,
   useDwell,
   useFootfall,
   useOccupancy,
 } from '@/hooks/queries/useAnalytics';
+import { useSite } from '@/context/site';
 import {
   formatHour,
+  getDayWindow,
   percentChange,
   resolveDate,
   shiftDate,
@@ -35,51 +31,38 @@ const toLoad = <R, T>(
 const stat = (value: TLoad<number>, previous: TLoad<number>): TStat => {
   if (value.state !== 'ok' || previous.state !== 'ok') return { value, change: null };
 
-  // A percentage against zero says nothing, so the card shows that there is no baseline
+  return { value, change: percentChange(value.data, previous.data) };
+};
+
+// The latest occupancy bucket is the live figure
+const lastBucket = (data?: { buckets: { avg: number }[] }) => data?.buckets.at(-1)?.avg ?? 0;
+
+// The selected site and day that every overview section reads from
+export const useOverviewDay = () => {
+  const { site, range } = useSite();
+  const tz = site?.timezone ?? 'UTC';
+  const date = resolveDate(range, tz);
+
   return {
-    value,
-    change: previous.data === 0 ? 'none' : percentChange(value.data, previous.data),
+    site,
+    tz,
+    date,
+    prevDate: shiftDate(date, -1),
+    isToday: date === todayDate(tz),
   };
 };
 
-// Every figure is its own cached query, so each one renders as soon as it arrives
-export const useOverviewData = (site: TSite | null, range: TDateRangeKey) => {
-  const tz = site?.timezone ?? 'UTC';
-  const date = resolveDate(range, tz);
-  const prevDate = shiftDate(date, -1);
+// Summary cards: each figure is its own cached query, so each one renders as soon as it arrives
+export const useSummary = () => {
+  const { site, date, prevDate, isToday } = useOverviewDay();
+
   // When viewing today, the comparison runs up to the same time of day yesterday
-  const matchToday = date === todayDate(tz);
-
   const occ = useOccupancy({ site, date });
-  const occPrev = useOccupancy({ site, date: prevDate, matchToday });
+  const occPrev = useOccupancy({ site, date: prevDate, matchToday: isToday });
   const foot = useFootfall({ site, date });
-  const footPrev = useFootfall({ site, date: prevDate, matchToday });
+  const footPrev = useFootfall({ site, date: prevDate, matchToday: isToday });
   const dwell = useDwell({ site, date });
-  const dwellPrev = useDwell({ site, date: prevDate, matchToday });
-  const demo = useDemographics({ site, date });
-
-  const occupancy = useMemo(
-    () =>
-      toLoad(occ.data, occ.isError, (d) =>
-        d.buckets.map((b) => ({ label: formatHour(b.utc, tz), value: b.avg })),
-      ),
-    [occ.data, occ.isError, tz],
-  );
-
-  const demographics = useMemo(
-    () =>
-      toLoad(demo.data, demo.isError, (d) =>
-        d.buckets.map((b) => ({
-          label: formatHour(b.utc, tz),
-          male: b.male,
-          female: b.female,
-        })),
-      ),
-    [demo.data, demo.isError, tz],
-  );
-
-  // The latest occupancy bucket is the live figure
-  const lastBucket = (data?: { buckets: { avg: number }[] }) => data?.buckets.at(-1)?.avg ?? 0;
+  const dwellPrev = useDwell({ site, date: prevDate, matchToday: isToday });
 
   const summary: TSummary = {
     liveOccupancy: stat(
@@ -96,5 +79,57 @@ export const useOverviewData = (site: TSite | null, range: TDateRangeKey) => {
     ),
   };
 
-  return { summary, occupancy, demographics };
+  return { summary, isToday };
+};
+
+// Occupancy chart series. It shares its query with the summary cards, so the request is made once
+export const useOccupancySeries = () => {
+  const { site, date, isToday } = useOverviewDay();
+  const { data, isError } = useOccupancy({ site, date });
+
+  const series = useMemo(
+    () =>
+      toLoad(data, isError, (d) =>
+        d.buckets.map((b) => ({ ts: b.utc, value: b.avg })),
+      ),
+    [data, isError],
+  );
+
+  return { series, isToday };
+};
+
+// Male and female series, labelled by hour; the donut and the line chart share one query
+export const useDemographicsSeries = () => {
+  const { site, tz, date } = useOverviewDay();
+  const { data, isError } = useDemographics({ site, date });
+
+  return useMemo(
+    () =>
+      toLoad(data, isError, (d) =>
+        d.buckets.map((b) => ({
+          label: formatHour(b.utc, tz),
+          male: b.male,
+          female: b.female,
+        })),
+      ),
+    [data, isError, tz],
+  );
+};
+
+const HOUR = 60 * 60 * 1000;
+
+// A fixed 0:00 to 24:00 axis for the occupancy chart, with a label every two hours.
+// Today's data stops at the current hour, which leaves the empty space on the right that the rest of the day fills.
+export const useDayAxis = (): TDayAxis => {
+  const { tz, date } = useOverviewDay();
+
+  return useMemo(() => {
+    const { fromUtc } = getDayWindow(date, tz);
+
+    return {
+      tz,
+      domain: [fromUtc, fromUtc + 24 * HOUR],
+      ticks: Array.from({ length: 12 }, (_, i) => fromUtc + i * 2 * HOUR),
+    };
+  }, [tz, date]);
 };

@@ -1,25 +1,18 @@
 'use client';
 
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { House, Menu, Power, SquareArrowDownLeft } from 'lucide-react';
 import { Logo } from '@/components/shared/Logo';
 import { useAuth } from '@/context/auth';
-import { PATH } from '@/utils/constants/others/paths';
+import { NAV } from '@/utils/constants/others/nav';
 import { cn } from '@/utils/helpers/others/cn';
+import { Menu } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 
-type TSidebar = {
-  collapsed: boolean;
-  onToggle: () => void;
-};
-
-const NAV = [
-  { label: 'Overview', href: PATH.OVERVIEW, icon: House },
-  { label: 'Crowd Entries', href: PATH.ENTRIES, icon: SquareArrowDownLeft },
-];
-
-export const Sidebar = ({ collapsed, onToggle }: TSidebar) => {
+export const Sidebar = () => {
   const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
   const { signOut } = useAuth();
 
   return (
@@ -30,7 +23,10 @@ export const Sidebar = ({ collapsed, onToggle }: TSidebar) => {
       )}
     >
       {/* Mesh overlay */}
-      <svg className='pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]' aria-hidden='true'>
+      <svg
+        className='pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]'
+        aria-hidden='true'
+      >
         <g stroke='#7fe0d4' strokeWidth='1.2' fill='none'>
           <path d='M-20 520 L120 330 L260 560 L90 700 Z' />
           <path d='M120 330 L330 250 L260 560' />
@@ -41,24 +37,34 @@ export const Sidebar = ({ collapsed, onToggle }: TSidebar) => {
       </svg>
 
       {/* Brand and toggle */}
-      <div className='relative flex h-16 items-center justify-between px-5'>
+      <div className={cn('relative flex h-16 items-center px-5', collapsed ? 'justify-center px-0' : 'justify-between')}>
         <Logo showText={!collapsed} />
         {!collapsed && (
-          <button type='button' onClick={onToggle} aria-label='Collapse sidebar' className='text-white/80 hover:text-white'>
+          <button
+            type='button'
+            onClick={() => setCollapsed((v) => !v)}
+            aria-label='Collapse sidebar'
+            className='text-white/80 hover:text-white'
+          >
             <Menu size={18} />
           </button>
         )}
       </div>
 
       {collapsed && (
-        <button type='button' onClick={onToggle} aria-label='Expand sidebar' className='relative mx-auto mt-1 text-white/80 hover:text-white'>
+        <button
+          type='button'
+          onClick={() => setCollapsed((v) => !v)}
+          aria-label='Expand sidebar'
+          className='relative mx-auto mt-1 text-white/80 hover:text-white'
+        >
           <Menu size={18} />
         </button>
       )}
 
       {/* Navigation */}
-      <nav className='relative mt-3 flex flex-col gap-2 px-3'>
-        {NAV.map(({ label, href, icon: Icon }) => {
+      <nav className='relative mt-3 flex flex-col gap-1 px-3'>
+        {NAV.map(({ label, href, icon }) => {
           const active = pathname === href;
 
           return (
@@ -67,13 +73,15 @@ export const Sidebar = ({ collapsed, onToggle }: TSidebar) => {
               href={href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative flex h-[50px] items-center gap-3 rounded-md px-4 text-[15px] transition-colors',
-                active ? 'bg-white/25' : 'hover:bg-white/10',
+                'relative flex h-[50px] items-center gap-4 rounded-md px-4 text-base tracking-[-0.01em] transition-colors',
+                active ? 'bg-white/30' : 'hover:bg-white/10',
                 collapsed && 'justify-center px-0',
               )}
             >
-              {active && <span className='absolute -left-3 top-2 h-[34px] w-1.5 rounded-full bg-white' />}
-              <Icon size={22} strokeWidth={1.6} />
+              {active && (
+                <span className='absolute -left-[0.2px] top-2 h-[34px] w-1.5 rounded-full bg-white' />
+              )}
+              <Image src={icon} alt='' width={20} height={20} />
               {!collapsed && label}
             </Link>
           );
@@ -85,11 +93,11 @@ export const Sidebar = ({ collapsed, onToggle }: TSidebar) => {
         type='button'
         onClick={signOut}
         className={cn(
-          'relative mt-auto mb-6 flex items-center gap-3 px-8 text-[15px] text-white/90 hover:text-white',
+          'relative mt-auto mb-6 flex items-center gap-4 px-7 text-base tracking-[-0.01em] text-white/90 hover:text-white',
           collapsed && 'justify-center px-0',
         )}
       >
-        <Power size={20} strokeWidth={1.8} />
+        <Image src='/assets/svg/nav-logout.svg' alt='' width={20} height={20} />
         {!collapsed && 'Logout'}
       </button>
     </aside>

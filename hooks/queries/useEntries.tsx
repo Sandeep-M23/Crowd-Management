@@ -2,18 +2,11 @@
 
 import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
-import type { TSite } from '@/@types/api/sites.types';
 import { handleEntries } from '@/utils/apis/analytics';
 import { REFRESH_MS } from '@/utils/constants/others/config';
 import { QUERY_KEYS } from '@/utils/constants/others/queryKeys';
 import { getDayWindow, isLiveDay } from '@/utils/helpers/others/date';
-
-type TEntriesQuery = {
-  site: TSite | null;
-  date: string;
-  page: number;
-  pageSize: number;
-};
+import type { TEntriesQuery } from '@/@types/hooks/queries.types';
 
 // Shared by the hook and by prefetching, so both use the exact same key and request
 export const entriesQuery = ({ site, date, page, pageSize }: TEntriesQuery) => {

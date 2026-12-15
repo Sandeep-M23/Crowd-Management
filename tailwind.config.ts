@@ -15,23 +15,25 @@ const config: Config = {
       },
       colors: {
         primary: {
-          DEFAULT: '#009688',
+          DEFAULT: '#009490',
           dark: '#0b5d5a',
-          soft: '#cff1ef',
+          soft: '#cef2f1',
         },
-        surface: '#f7f8f9',
-        ink: '#1f2933',
+        // Lighter teal used for the active language switch
+        accent: '#47b2b0',
+        surface: '#f7f8fa',
+        ink: '#1d1d1b',
         muted: '#6b7280',
-        line: '#e5e7eb',
-        live: '#b71c1c',
+        line: '#e8e8e8',
+        live: '#b42018',
         severity: {
-          high: '#b71c1c',
-          medium: '#ff9800',
-          low: '#00a67e',
+          high: '#b42018',
+          medium: '#ff9900',
+          low: '#00ab7b',
         },
-        chart: {
-          male: '#7fb5ae',
-          female: '#b5e0dc',
+        trend: {
+          up: '#2dc487',
+          down: '#b42018',
         },
       },
     },

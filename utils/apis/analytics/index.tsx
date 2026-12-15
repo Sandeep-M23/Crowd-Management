@@ -1,16 +1,13 @@
 import type {
   TDemographicsResponse,
   TDwellResponse,
-  TEntriesPayload,
+  TEntriesCall,
   TEntriesResponse,
   TFootfallResponse,
   TOccupancyResponse,
-  TRangePayload,
+  TRangeCall,
 } from '@/@types/api/analytics.types';
-import { postData } from '@/utils/services';
-
-type TRangeCall = TCallOptions & { payload: TRangePayload };
-type TEntriesCall = TCallOptions & { payload: TEntriesPayload };
+import { postData } from '@/utils/services/axios';
 
 // The signal lets TanStack Query cancel a request that is no longer needed
 export const handleFootfall = ({ payload, signal }: TRangeCall) =>

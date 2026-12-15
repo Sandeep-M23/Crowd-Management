@@ -7,6 +7,7 @@ import type { TAlertItem } from '@/@types/pages/overview.types';
 import { useSite } from '@/context/site';
 import { entriesQuery } from '@/hooks/queries/useEntries';
 import { useSocket } from '@/hooks/useSocket';
+import { PAGE_SIZE } from '@/utils/constants/others/config';
 import { todayDate } from '@/utils/helpers/others/date';
 import { parseAlert, parseLiveOccupancy } from '@/utils/helpers/others/socket';
 
@@ -24,10 +25,12 @@ export const AlertsProvider = ({ children }: TChildren) => {
 
   siteIdRef.current = site?.siteId ?? null;
 
-  // Recent entries fill the drawer before the first socket event; this is the same cached query the entries page uses
-  const { data } = useQuery(
-    entriesQuery({ site, date: todayDate(site?.timezone ?? 'UTC'), page: 1, pageSize: 15 }),
-  );
+  // Recent entries fill the drawer before the first socket event. They are only needed once the drawer is opened,
+  // and the page size matches the entries table, so both use the same cache entry
+  const { data, isLoading } = useQuery({
+    ...entriesQuery({ site, date: todayDate(site?.timezone ?? 'UTC'), page: 1, pageSize: PAGE_SIZE }),
+    enabled: Boolean(site) && open,
+  });
 
   const seeded = useMemo<TAlertItem[]>(
     () =>
@@ -77,8 +80,8 @@ export const AlertsProvider = ({ children }: TChildren) => {
   }, []);
 
   const value = useMemo(
-    () => ({ alerts, unread, open, setOpen, liveOccupancy }),
-    [alerts, unread, open, setOpen, liveOccupancy],
+    () => ({ alerts, loading: isLoading, unread, open, setOpen, liveOccupancy }),
+    [alerts, isLoading, unread, open, setOpen, liveOccupancy],
   );
 
   return <AlertsContext.Provider value={value}>{children}</AlertsContext.Provider>;
