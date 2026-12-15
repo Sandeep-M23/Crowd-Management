@@ -1,6 +1,6 @@
-# Kloudspot Crowd Management: Frontend Plan
+# Crowd Management: Frontend Plan
 
-Project name: **Kloudspot Crowd Management** (repo: `Kloudspot-Crowd-Management`, package name: `crowd-management-system`).
+Project name: **Crowd Management** (repo: `Crowd-Management`, package name: `crowd-management-system`).
 
 Kloudspot Frontend Software Engineer technical assessment. The requirements are in `PROBLEM_STATEMENT.md`. This document records the plan, the decisions made along the way, and the final status.
 
@@ -103,7 +103,7 @@ Key decisions:
 ## 6. Status
 
 ### Prerequisites
-- [x] Create the public GitHub repo (`Kloudspot-Crowd-Management`)
+- [x] Create the public GitHub repo (`Crowd-Management`)
 - [ ] Put the resume PDF on a shareable cloud link
 
 ### Build

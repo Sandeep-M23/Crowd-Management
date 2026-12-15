@@ -1,4 +1,4 @@
-# Kloudspot Crowd Management
+# Crowd Management
 
 A crowd management dashboard: sign in, see live occupancy, today's footfall and average dwell time, follow occupancy and demographics over the day, and browse paginated entry and exit records. Alerts arrive live over Socket.IO.
 
