@@ -12,11 +12,11 @@ export const TextField = forwardRef<HTMLInputElement, TTextField>(
       <div className='w-full'>
         <div
           className={cn(
-            'relative flex h-11 items-center rounded border bg-white px-3 focus-within:border-primary has-[input:disabled]:bg-gray-100 has-[input:disabled]:text-gray-500',
+            'relative flex h-11 items-center rounded-[1.5px] border bg-white px-3 focus-within:border-primary has-[input:disabled]:bg-gray-100 has-[input:disabled]:text-gray-500',
             error ? 'border-red-500' : 'border-[#e7e7e7]',
           )}
         >
-          <label htmlFor={id} className='absolute -top-2 left-2 bg-white px-1 text-xs text-gray-600'>
+          <label htmlFor={id} className='absolute -top-2 left-2 bg-white px-1 text-xs text-[#737373]'>
             {label}
             {required && ' *'}
           </label>
