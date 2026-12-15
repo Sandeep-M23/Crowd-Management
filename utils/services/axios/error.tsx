@@ -5,8 +5,6 @@ import axios, { type AxiosError } from 'axios';
 export const getErrorStatus = (error: unknown) =>
   axios.isAxiosError(error) ? (error.response?.status ?? 0) : undefined;
 
-// The server answers 401 when no token is sent, and 403 "Invalid or expired token" when the token is rejected.
-// A plain 403 can also mean "not allowed", so that case is only an expired session when the message says so.
 export const isSessionExpired = (error: unknown) => {
   if (!axios.isAxiosError<TErrorBody>(error)) return false;
 

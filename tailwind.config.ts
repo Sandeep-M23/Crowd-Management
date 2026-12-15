@@ -1,5 +1,4 @@
 import type { Config } from 'tailwindcss';
-import animate from 'tailwindcss-animate';
 
 const config: Config = {
   content: [
@@ -25,7 +24,6 @@ const config: Config = {
         ink: '#1d1d1b',
         muted: '#6b7280',
         line: '#e8e8e8',
-        live: '#b42018',
         severity: {
           high: '#b42018',
           medium: '#ff9900',
@@ -38,7 +36,6 @@ const config: Config = {
       },
     },
   },
-  plugins: [animate],
 };
 
 export default config;

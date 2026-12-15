@@ -20,7 +20,6 @@ export const AlertsDrawer = () => {
   const { site } = useSite();
   const tz = site?.timezone ?? 'UTC';
 
-  // Escape closes the drawer
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
@@ -32,7 +31,6 @@ export const AlertsDrawer = () => {
 
   return (
     <div className='fixed inset-0 z-40 flex justify-end' role='dialog' aria-modal='true' aria-label='Alerts'>
-      {/* Backdrop */}
       <button type='button' aria-label='Close alerts' onClick={() => setOpen(false)} className='absolute inset-0 bg-black/40' />
 
       <aside className='relative flex h-full w-[320px] flex-col rounded-l-2xl bg-white px-3 pb-3 pt-5'>

@@ -15,15 +15,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  // Hide the "X-Powered-By: Next.js" header
   poweredByHeader: false,
 
-  // Open the login page by default
   async redirects() {
     return [{ source: '/', destination: '/login', permanent: false }];
   },
 
-  // Attach the security headers to all routes
   async headers() {
     return [{ source: '/:path*', headers: securityHeaders }];
   },

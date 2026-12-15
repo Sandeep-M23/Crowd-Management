@@ -12,8 +12,6 @@ import { QUERY_KEYS } from '@/utils/constants/others/queryKeys';
 import { getDayWindow, isLiveDay } from '@/utils/helpers/others/date';
 import type { TDayQuery, TFetcher } from '@/@types/hooks/queries.types';
 
-// The key holds the day, not timestamps, so the cache hits. The window is worked out when the request runs.
-// A finished day never changes and is kept forever; a live day refreshes every minute while the tab is visible.
 const useDayQuery = <T,>(name: string, fetcher: TFetcher<T>, { site, date, matchToday = false }: TDayQuery) => {
   const live = site ? isLiveDay(date, site.timezone, matchToday) : false;
 

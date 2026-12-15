@@ -2,7 +2,6 @@ import Image from 'next/image';
 import { cn } from '@/utils/helpers/others/cn';
 import type { TLogo } from '@/@types/components/logo.types';
 
-// Full logo, or just the icon when showText is false
 export const Logo = ({ className, showText = true }: TLogo) => (
   <div className={cn('shrink-0', className)}>
     {showText ? (

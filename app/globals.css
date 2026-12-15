@@ -27,8 +27,6 @@ body {
   border-radius: 9999px;
 }
 
-/* Sidebar and splash background from the design. Under the image sits a tiny blurred copy of it,
-   so the splash is already teal while the full image downloads instead of flashing a flat dark colour */
 .sidebar-bg {
   background-color: #14211f;
   background-image:

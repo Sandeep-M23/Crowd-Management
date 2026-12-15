@@ -82,7 +82,6 @@ export const EntriesTable = ({
             <tr key={`${r.personId}-${r.entryUtc}`} className='h-[49px] border-t border-line'>
               <td className='px-6'>
                 <span className='flex items-center gap-2'>
-                  {/* Avatar placeholder */}
                   <span
                     aria-hidden='true'
                     className='flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[10px] font-medium text-primary-dark'

@@ -37,9 +37,7 @@ export const AuthProvider = ({ children }: TChildren) => {
     (token: string) => {
       // Save the login token in a cookie; secure only over https so it still works on local http
       Cookies.set(COOKIES.AUTH_TOKEN, token, {
-        // Keep the user signed in for this many days
         expires: 1 / 24,
-        // Never send the cookie on requests from other sites
         sameSite: 'strict',
         secure: window.location.protocol === 'https:',
       });
@@ -47,7 +45,6 @@ export const AuthProvider = ({ children }: TChildren) => {
       // A new session can expire again
       expiredRef.current = false;
 
-      // Mark the user as signed in in context
       setAuthenticated(true);
 
       // Go to the dashboard without keeping the login page in history
@@ -57,14 +54,12 @@ export const AuthProvider = ({ children }: TChildren) => {
   );
 
   const signOut = useCallback(() => {
-    // Remove the saved login token and selected site
     Cookies.remove(COOKIES.AUTH_TOKEN);
     Cookies.remove(COOKIES.SITE_ID);
 
     // Drop all cached API data so the next user never sees it
     queryClient.clear();
 
-    // Mark the user as signed out in context
     setAuthenticated(false);
 
     // Go to the login page without keeping this page in history

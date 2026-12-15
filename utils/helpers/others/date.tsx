@@ -37,7 +37,6 @@ export const getDayWindow = (date: string, tz: string, matchToday = false) => {
   return { fromUtc: start.valueOf(), toUtc: end.valueOf() };
 };
 
-// Button label for the selected day
 export const formatRangeLabel = (key: TDateRangeKey) => {
   if (key === 'today') return 'Today';
   if (key === 'yesterday') return 'Yesterday';
@@ -64,7 +63,6 @@ export const formatDwell = (minutes: number) => {
   return `${String(m).padStart(2, '0')}min ${String(s).padStart(2, '0')}sec`;
 };
 
-// The table shows dwell as hh:mm
 export const formatDwellClock = (minutes: number) => {
   const m = Math.round(minutes);
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;

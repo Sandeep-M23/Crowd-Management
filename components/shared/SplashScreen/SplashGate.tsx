@@ -59,7 +59,6 @@ export const SplashGate = () => {
     return () => clearTimeout(idle);
   }, [visible, minElapsed, fetching, pathname]);
 
-  // Clear the pending timers when the app unmounts
   useEffect(
     () => () => {
       clearTimeout(minTimer.current);

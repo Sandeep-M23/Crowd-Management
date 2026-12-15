@@ -38,7 +38,7 @@ const stat = (value: TLoad<number>, previous: TLoad<number>): TStat => {
 const lastBucket = (data?: { buckets: { avg: number }[] }) => data?.buckets.at(-1)?.avg ?? 0;
 
 // The selected site and day that every overview section reads from
-export const useOverviewDay = () => {
+const useOverviewDay = () => {
   const { site, range } = useSite();
   const tz = site?.timezone ?? 'UTC';
   const date = resolveDate(range, tz);
@@ -118,8 +118,6 @@ export const useDemographicsSeries = () => {
 
 const HOUR = 60 * 60 * 1000;
 
-// A fixed 0:00 to 24:00 axis for the occupancy chart, with a label every two hours.
-// Today's data stops at the current hour, which leaves the empty space on the right that the rest of the day fills.
 export const useDayAxis = (): TDayAxis => {
   const { tz, date } = useOverviewDay();
 

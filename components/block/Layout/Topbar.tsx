@@ -14,7 +14,6 @@ export const Topbar = () => {
   const [lang, setLang] = useState<'en' | 'ar'>('en');
   const menuRef = useRef<HTMLDivElement>(null);
 
-  // Close the site menu on outside click
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
@@ -28,7 +27,6 @@ export const Topbar = () => {
       <h1 className='text-[19px] font-medium'>Crowd Solutions</h1>
       <span className='ml-[27px] mr-[22px] h-6 w-px bg-gray-400' aria-hidden='true' />
 
-      {/* Site selector */}
       <div ref={menuRef} className='relative'>
         <button
           type='button'
@@ -83,15 +81,16 @@ export const Topbar = () => {
           ))}
         </div>
 
-        {/* Notifications */}
         <button type='button' onClick={() => setOpen(true)} aria-label='Open alerts' className='relative text-ink'>
           <Bell size={24} strokeWidth={1.5} />
           {unread && (
-            <Image src='/assets/svg/topbar-alert-dot.svg' alt='' width={8} height={8} className='absolute right-0 top-0' />
+            <span className='absolute right-0 top-0 flex h-2 w-2'>
+              <span className='absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF5E61] opacity-75' />
+              <Image src='/assets/svg/topbar-alert-dot.svg' alt='' width={8} height={8} className='relative' />
+            </span>
           )}
         </button>
 
-        {/* Avatar placeholder */}
         <div className='flex h-8 w-8 items-center justify-center rounded-full bg-primary-soft text-sm font-medium text-primary-dark' aria-hidden='true'>
           S
         </div>

@@ -26,9 +26,6 @@ export type TSummary = {
   avgDwell: TStat;
 };
 
-export type TTrendPoint = { ts: number; value: number };
-export type TDemographicsPoint = { label: string; male: number; female: number };
-
 // Time axis covering a whole day, so a chart for today keeps room for the hours still to come
 export type TDayAxis = {
   tz: string;

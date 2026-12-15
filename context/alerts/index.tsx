@@ -25,8 +25,6 @@ export const AlertsProvider = ({ children }: TChildren) => {
 
   siteIdRef.current = site?.siteId ?? null;
 
-  // Recent entries fill the drawer before the first socket event. They are only needed once the drawer is opened,
-  // and the page size matches the entries table, so both use the same cache entry
   const { data, isLoading } = useQuery({
     ...entriesQuery({ site, date: todayDate(site?.timezone ?? 'UTC'), page: 1, pageSize: PAGE_SIZE }),
     enabled: Boolean(site) && open,

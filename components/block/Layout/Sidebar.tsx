@@ -23,7 +23,6 @@ export const Sidebar = () => {
         collapsed ? 'w-[72px]' : 'w-60',
       )}
     >
-      {/* Mesh overlay */}
       <svg
         className='pointer-events-none absolute inset-0 h-full w-full opacity-[0.12]'
         aria-hidden='true'
@@ -37,7 +36,6 @@ export const Sidebar = () => {
         </g>
       </svg>
 
-      {/* Brand and toggle */}
       <div
         className={cn(
           'relative flex h-16 items-center px-5',
@@ -68,7 +66,6 @@ export const Sidebar = () => {
         </button>
       )}
 
-      {/* Navigation */}
       <nav className='relative mt-3 flex flex-col gap-1 px-3'>
         {NAV.map(({ label, href, icon }) => {
           const active = pathname === href;
@@ -94,7 +91,6 @@ export const Sidebar = () => {
         })}
       </nav>
 
-      {/* Logout */}
       <button
         type='button'
         onClick={() => {

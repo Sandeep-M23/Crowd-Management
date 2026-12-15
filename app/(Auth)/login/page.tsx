@@ -19,7 +19,6 @@ const LoginPage = () => {
         </h1>
 
         <section className='w-full max-w-[360px] overflow-hidden rounded-lg bg-white shadow-2xl'>
-          {/* Card header */}
           <div className="flex h-[109px] items-center justify-center bg-[url('/assets/img/login-header.png')] bg-cover bg-center">
             <Image
               src='/assets/logo/logo.png'
