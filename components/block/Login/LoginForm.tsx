@@ -8,7 +8,7 @@ import { loginDefaults } from '@/utils/forms/defaults';
 import { loginSchema, type TLoginForm } from '@/utils/forms/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
@@ -42,6 +42,7 @@ export const LoginForm = () => {
     <form
       onSubmit={handleSubmit((values) => login.mutate(values))}
       noValidate
+      aria-busy={login.isPending}
       className='flex flex-col gap-5 p-6'
     >
       <TextField
@@ -51,6 +52,7 @@ export const LoginForm = () => {
         inputMode='email'
         autoComplete='username'
         placeholder='Enter your email address'
+        disabled={login.isPending}
         error={errors.email?.message}
         {...register('email')}
       />
@@ -61,11 +63,13 @@ export const LoginForm = () => {
         type={showPassword ? 'text' : 'password'}
         autoComplete='current-password'
         placeholder='Enter your password'
+        disabled={login.isPending}
         error={errors.password?.message}
         trailing={
           <button
             type='button'
             onClick={() => setShowPassword((v) => !v)}
+            disabled={login.isPending}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
             className='text-gray-700'
           >
@@ -87,9 +91,16 @@ export const LoginForm = () => {
       <button
         type='submit'
         disabled={login.isPending}
-        className='h-[42px] rounded-md bg-primary text-base text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-70'
+        className='flex h-[42px] items-center justify-center gap-2 rounded-md bg-primary text-base text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-70'
       >
-        {login.isPending ? 'Signing in…' : 'Login'}
+        {login.isPending ? (
+          <>
+            <LoaderCircle size={18} className='animate-spin' aria-hidden='true' />
+            Signing in…
+          </>
+        ) : (
+          'Login'
+        )}
       </button>
     </form>
   );
