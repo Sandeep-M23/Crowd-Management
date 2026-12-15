@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import { IBM_Plex_Sans } from 'next/font/google';
-import { preload } from 'react-dom';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/context/auth';
 import { SplashGate } from '@/components/shared/SplashScreen/SplashGate';
@@ -19,9 +18,6 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: TChildren) {
-  // Start downloading the splash and sidebar background before the page asks for it
-  preload('/assets/img/sidebar-wrapper.webp', { as: 'image' });
-
   return (
     <html lang='en'>
       <body className={`${plex.variable} font-sans antialiased`}>
