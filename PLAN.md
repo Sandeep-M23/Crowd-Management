@@ -2,39 +2,36 @@
 
 Project name: **Kloudspot Crowd Management** (repo: `Kloudspot-Crowd-Management`, package name: `crowd-management-system`).
 
-Kloudspot Frontend Software Engineer technical assessment. This is a plan only; no app code has been written.
+Kloudspot Frontend Software Engineer technical assessment. The requirements are in `PROBLEM_STATEMENT.md`. This document records the plan, the decisions made along the way, and the final status.
+
+Live demo: https://kloudspot-crowd-management-one.vercel.app
 
 ## 1. Requirements (from the brief)
 
-| Area | Requirement |
-|---|---|
-| Login | Email/login ID, masked password with visibility toggle, redirect to dashboard on success, inline error on failure |
-| Overview dashboard | Live occupancy, today's footfall, average dwell time (with comparison indicators); occupancy time-series chart; demographics chart (male vs female, pie or time series) |
-| Crowd Entries | Paginated table: visitor name, gender, entry time, exit time, dwell time |
-| Real-time | Socket.IO events `alert` and `live_occupancy` (websocket transport) |
-| Security | Protected pages need auth; tokens never logged or exposed |
-| Performance / UX | Dashboard ~2-5 s; paginated table; desktop viewports (email also asks for responsive) |
-| Deliverables | Live demo URL, public GitHub repo with README.md, resume link |
+| Area | Requirement | Status |
+|---|---|---|
+| Login | Email/login ID, masked password with visibility toggle, redirect to dashboard on success, inline error on failure | Done |
+| Overview dashboard | Live occupancy, today's footfall, average dwell time (with comparison indicators); occupancy time-series chart; demographics chart (male vs female, pie or time series) | Done |
+| Crowd Entries | Paginated table: visitor name, gender, entry time, exit time, dwell time | Done |
+| Real-time | Socket.IO events `alert` and `live_occupancy` (websocket transport) | Done |
+| Security | Protected pages need auth; tokens never logged or exposed | Done |
+| Performance / UX | Dashboard ~2-5 s; paginated table; desktop viewports | Done |
+| Deliverables | Live demo URL, public GitHub repo with README.md, resume link | Demo and repo done |
 
 ## 2. Stack and conventions
 
-**Stack:** Next.js 15 (App Router), React 18, TypeScript, Tailwind CSS 3, shadcn/ui, axios, `js-cookie`, `react-hook-form` + `zod`, Recharts, `sonner`, `dayjs`, `lucide-react`, plus `socket.io-client` for real-time events. This is a fresh project created for this assignment, deployed as a static-friendly app on Vercel.
+**Stack:** Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS 3, TanStack Query, axios, `js-cookie`, `react-hook-form` + `zod`, Recharts, `sonner`, `dayjs`, `lucide-react`, and `socket.io-client`. Deployed on Vercel.
 
-**Conventions I'll follow** (a clear, consistent structure that scales):
-- **Folders:** route groups `app/(Auth)/...` and `app/(Main)/...`; `components/ui` (shadcn primitives), `components/shared` (reusable pieces, each with a `.types.ts` beside it), `components/block/<Page>/Sections/...` (page-specific). `utils/{apis,constants,helpers,forms,services}`, `@types/{api,pages,context}`, `context/<name>/index.tsx`, `hooks/`.
-- **Pages:** thin `page.tsx` files that render a block component; `layout.tsx` only sets `metadata` from a `HEADER_TITLE` constant.
-- **API layer:** one `handleXxx({ payload, setLoading })` function per call in `utils/apis/<area>/index.tsx`; it sets loading, calls the shared axios helpers, shows a toast where useful and returns the response. Components check `result?.status === 200`.
-- **Loading state:** a `useLoading()` hook keyed by action name, plus plain `useState` for page data.
-- **Types:** payload types in `@types/api`, entity types in `@types/pages`, shared helper types in `global.d.ts`.
+**Conventions**
+- **Folders:** route groups `app/(Auth)/...` and `app/(Main)/...`; `components/ui` (primitives), `components/shared` (reusable pieces), `components/block/<Page>/Sections/...` (page-specific); `utils/{apis,constants,helpers,forms,services}`, `@types/{api,components,context,forms,helpers,hooks,pages}`, `context/<name>/index.tsx`, `hooks/`.
+- **Pages:** thin `page.tsx` files that render block components; `layout.tsx` only sets `metadata` from a `HEADER_TITLE` constant.
+- **API layer:** one `handleXxx` function per call in `utils/apis/<area>/index.tsx`, built on `getData` and `postData`. TanStack Query hooks in `hooks/queries` run them, cache the results and cancel replaced requests.
+- **Errors:** axios errors are used directly; `getErrorStatus` and `getErrorMessage` (in `utils/services/axios/error.tsx`) give the status and a user-facing message. Failed refreshes show a toast; failed first loads show inline.
+- **Types:** all types live under `@types`, imported as `@/@types/...`; only `TChildren` and `TCallOptions` are global.
 - **Forms:** `react-hook-form` + `zodResolver`, schemas and defaults in `utils/forms`.
 - **Style:** single quotes (including JSX `className='...'`), semicolons, 2-space indent, named exports, Tailwind utilities merged with `cn()`.
-- **Comments:** short `//` lines above the code explaining why, plus JSX section markers like `{/* Pagination */}`; no JSDoc blocks.
-- **State and auth:** React context for auth and the selected site, the token in a cookie, and `middleware.ts` for route protection.
-
-**Foundations to build first** (small shared pieces):
-- Axios client with a request interceptor that only attaches `Authorization` when a token exists, and a response handler that clears the session on a 401.
-- A thin error handler that surfaces failures as `sonner` toasts.
-- Constants for paths, cookie names and page titles; date helpers built on `dayjs`.
+- **Comments:** short single-line `//` comments above the code explaining why.
+- **State and auth:** React context for auth, the selected site and alerts; the token in a cookie; `middleware.ts` for route protection.
 
 ## 3. API contract (Swagger is the source of truth)
 
@@ -48,111 +45,98 @@ Base URL (`NEXT_PUBLIC_API_BASE_URL`): `https://hiring-dev.internal.kloudspot.co
 | Dwell | `POST /analytics/dwell` | same | `{avgDwellMinutes, dwellRecords}` |
 | Occupancy | `POST /analytics/occupancy` | same | `{buckets:[{utc, local, avg}]}` (hourly) |
 | Demographics | `POST /analytics/demographics` | same | `{buckets:[{utc, local, male, female}]}` (hourly) |
-| Entries | `POST /analytics/entry-exit` | same + `pageNumber`, `pageSize` | `{totalRecords, totalPages, records[]}` |
+| Entries | `POST /analytics/entry-exit` | same + `pageNumber`, `pageSize` | `{totalRecords, totalPages, records[]}`; each record includes `gender` |
 
-Everything except login needs `Authorization: Bearer <token>`. Test accounts are in the invitation email; never commit the passwords.
+Everything except login needs `Authorization: Bearer <token>`. Test accounts are in `.env` (git-ignored); never commit the passwords.
 
-## 4. Proposed structure
+Socket events (same host, websocket transport, token passed in `auth`):
+- `alert`: `{ts, eventId, direction, personName, severity, zoneName, zoneId, siteName, siteId}`
+- `live_occupancy`: `{ts, siteId, siteOccupancy, zoneId, zoneOccupancy, genderCount:{male, female}}`
+
+## 4. Structure
 
 ```
 app/
-  (Auth)/signin/{layout.tsx,page.tsx}        login
-  (Main)/layout.tsx                          sidebar + topbar shell
+  (Auth)/login/{layout.tsx,page.tsx}         login
+  (Main)/layout.tsx                          providers and app shell
   (Main)/overview/{layout.tsx,page.tsx}      dashboard
   (Main)/entries/{layout.tsx,page.tsx}       crowd entries
-@types/
-  api/{auth,analytics,sites}.types.ts        payload types
-  pages/{overview,entries}.types.ts          entity types
-  context/{auth,site}-context.types.ts
+  loading.tsx, not-found.tsx, error.tsx, global-error.tsx
+@types/                                      api, components, context, forms, helpers, hooks, pages
 components/
-  shared/                                    Pagination, DataTable, Loader, StatCard, PercentageIndicator
-  block/Overview/Sections/{Summary,OccupancyChart,DemographicsChart,LiveAlerts}.tsx
-  block/Entries/Sections/{EntriesTable}.tsx
-  block/Layout/{Sidebar,Topbar}.tsx
-context/{auth,site}/index.tsx                useAuth, useSite (selected site + timezone)
-hooks/useSocket.tsx                          Socket.IO connection, alert + live_occupancy
+  shared/                                    Logo, TextField, Pagination, DateRangeSelect, SplashScreen
+  block/Overview/Sections/                   SummaryCards, OccupancyChart, DemographicsDonut, DemographicsChart
+  block/Entries/Sections/                    EntriesList, EntriesTable
+  block/Layout/                              Sidebar, Topbar, RangeFilter
+  block/Alerts/                              AlertsDrawer
+  block/Login/                               LoginForm
+context/{auth,site,alerts,query}/index.tsx
+hooks/queries/                               useAnalytics, useEntries, useSites
+hooks/{useOverviewData,useSocket}.tsx
 utils/
-  apis/{auth,analytics,sites}/index.tsx      handleUserLogin, handleFootfall, handleDwell, ...
-  constants/others/{paths,cookies,header}.tsx
-  forms/{schemas,defaults}/index.tsx         signIn zod schema
-  helpers/others/date.tsx                    site-timezone today/yesterday ranges
-middleware.ts                                redirect unauthenticated users to /signin
+  apis/{auth,analytics,sites}/index.tsx
+  services/axios/{axios,error,index}.tsx     client, error helpers, getData and postData
+  constants/others/                          paths, cookies, header, nav, config, date, queryKeys
+  forms/{schemas,defaults}/index.tsx
+  helpers/others/                            date, retry, socket, cookies, cn
+middleware.ts                                redirect unauthenticated users to /login
 ```
 
 Key decisions:
-- "Today" = local midnight in the site's timezone (from `/sites`) up to now; the comparison uses the same window shifted back one day.
-- Overview fetches the analytics calls in parallel, refreshes about once a minute; the socket updates live occupancy and the alerts feed between refreshes.
-- Entries use server-side pagination (20 per page), using a shared `Pagination` component with ellipsis page numbers.
-- Token in a cookie via `COOKIES.AUTH_TOKEN`; 401 clears cookies and redirects (existing `clearCookies`).
-- Charts via shadcn's `components/ui/chart.tsx` wrapper over Recharts.
-- Every view has loading (skeleton), empty, and error states.
+- "Today" = local midnight in the site's timezone (from `/sites`) up to now; the comparison uses the same window shifted back one day (up to the same time of day when viewing today).
+- Overview data refreshes about once a minute; the socket updates live occupancy and the alerts feed in between.
+- Live Occupancy, Footfall and Avg Dwell Time are three separate cards.
+- Entries use server-side pagination (11 per page) with a shared `Pagination` component.
+- Token in a cookie for about an hour; a 401 on any call except login clears the session and redirects to `/login`.
+- Charts use Recharts directly.
+- A splash screen shows on load and when signing in or out; every view has loading, empty and error states.
+- Security headers (frame, content-type, referrer, HSTS) are set in `next.config.ts`; a full CSP was left out to avoid blocking the API and socket hosts.
 
-## 5. Open items to resolve first
+## 5. Issues found and how they were resolved
 
-1. **No data on staging.** Analytics return zeros and the socket is silent. `/api/sim/start` is rejected for both test accounts (role `user`). Ask Kloudspot to start the simulation or provide an admin account; until then, build against mock data behind a flag.
-2. **Socket payload shape and URL are undocumented.** The brief's snippet uses `localhost:4000`; assume the staging host. Check the Figma comments. Write tolerant parsers and confirm once events flow.
-3. **Figma prototype is not readable from here (still needed).** I need screenshots or the cURL notes from its comments to match the design.
-4. **No gender field in the entries spec.** The brief wants a gender column; show a dash unless the live response includes it.
-5. **Deadline.** The updated email says **Thursday, December 17, 2026** (the time of day is garbled in the email: "byto Submit"). Today is Dec 14, so there are about 3 days. Confirm the cut-off time with the recruiter and plan to deploy by Dec 16.
-6. **Framework choice.** Plan assumes Next.js (static-friendly, deploys on Vercel). If you'd rather keep it a plain Vite SPA, say so.
+1. **No analytics data at first.** The simulation was not running when the project started. Staging now returns data and live socket events, so everything was checked against real responses.
+2. **Socket payloads were undocumented.** Real events were captured (see section 3) and the parsers in `utils/helpers/others/socket.tsx` read those fields, with fallbacks for other names.
+3. **Gender field.** It is missing from the Swagger spec but is returned in every entry record, so the table shows it.
+4. **Figma prototype.** It could not be opened from the build environment, so the layout follows the brief and the available design assets.
+5. **CORS.** Confirmed that the API accepts requests from the deployed domain.
 
-## 6. Steps to complete the assignment
+## 6. Status
 
-### Step 1: Prerequisites
-- [ ] Reply to the recruiter: confirm the Dec 17 cut-off time, ask for the simulation to be started (or an admin account), ask for socket payload details.
-- [ ] Get the Figma designs and cURL notes.
-- [ ] Create a public GitHub repo (`Kloudspot-Crowd-Management`).
-- [ ] Put your resume PDF on a shareable cloud link.
+### Prerequisites
+- [x] Create the public GitHub repo (`Kloudspot-Crowd-Management`)
+- [ ] Put the resume PDF on a shareable cloud link
 
-### Step 2: Scaffold
-- [ ] Create the Next.js + TypeScript + Tailwind project and initialise shadcn/ui (new-york style); add the components needed (card, table, pagination, chart, skeleton, badge, form, input, button, sonner).
-- [ ] Install `axios`, `js-cookie`, `react-hook-form`, `zod`, `@hookform/resolvers`, `recharts`, `sonner`, `dayjs`, `lucide-react`, `socket.io-client`.
-- [ ] Add `.env.example` with `NEXT_PUBLIC_API_BASE_URL`.
-- [ ] Add `global.d.ts` types (`TChildren`, `TSetActionLoading`) for shared helper types.
-- [ ] Build the axios client, interceptor and `sonner` toast handling described in section 2.
+### Build
+- [x] Next.js + TypeScript + Tailwind project, dependencies, `.env.example`
+- [x] Axios client, interceptors, error helpers, TanStack Query setup
+- [x] Auth: login form, `middleware.ts` guard, `AuthProvider`, logout
+- [x] App shell: sidebar (collapsible), topbar, site selector, day filter
+- [x] Overview: three summary cards with comparisons, occupancy chart, demographics donut and timeline
+- [x] Real-time: `useSocket`, live occupancy, alerts drawer filtered by site
+- [x] Crowd Entries: paginated table with gender, entry, exit and dwell time
+- [x] Splash, 404 and error pages; favicon and brand assets
 
-### Step 3: Auth
-- [ ] `PATH` constants (`/signin`, `/overview`, `/entries`), `HEADER_TITLE`, `COOKIES`.
-- [ ] `handleUserLogin` in `utils/apis/auth`; zod sign-in schema and defaults.
-- [ ] Sign-in page: email, masked password with show/hide, inline error message, redirect on success.
-- [ ] `middleware.ts` guard and `AuthProvider`/`useAuth`; logout.
+### Verify
+- [x] `tsc`, `eslint` and `next build` pass
+- [x] Both test accounts log in; a wrong password returns 401; calls without a token return 401
+- [x] All analytics and entries endpoints return 200; entries page 2 returns 11 rows, all with gender
+- [x] CORS from the deployed domain works
+- [x] Socket connects from the deployed origin and receives `alert` and `live_occupancy`
+- [x] Deployed pages return 200 when signed in; unauthenticated visits redirect to `/login`
 
-### Step 4: App shell
-- [ ] Fill the `(Main)/layout.tsx` Sidebar and Topbar slots (Overview, Crowd Entries, logout).
-- [ ] `SiteProvider` and site selector from `handleSites`; remember the choice.
+### Ship
+- [x] README written, with the live URL
+- [x] Pushed to the public GitHub repo
+- [x] Deployed to Vercel with `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_SOCKET_URL` set
 
-### Step 5: Overview dashboard
-- [ ] Summary cards: live occupancy, today's footfall, average dwell time, each with a "vs yesterday" indicator (`PercentageIndicator`).
-- [ ] Occupancy chart and demographics chart (male vs female series, plus a pie for the daily split).
-- [ ] `useSocket` hook: websocket transport, `alert` and `live_occupancy` handlers, filtered by selected site, cleanup on unmount.
-- [ ] Live alerts panel (severity badge, action, zone, time).
-- [ ] Periodic refresh.
+### Submit
+- [ ] Submit via the "Kloudspot Frontend Software Engineer Technical Assessment" form: live demo URL, GitHub repo link, resume link (deadline Thursday, December 17, 2026)
 
-### Step 6: Crowd Entries
-- [ ] `handleEntries` with `pageNumber`/`pageSize`.
-- [ ] Table: visitor, gender, zone, entry, exit ("Inside" when no exit), dwell.
-- [ ] `Pagination` component; reset to page 1 when the site changes.
+## 7. Known limitations
 
-### Step 7: Polish
-- [ ] Skeletons, empty and error states on every view.
-- [ ] Responsive layout (desktop first, usable on mobile).
-- [ ] Accessibility: labels, `aria-live` for alerts, focus styles, contrast.
-- [ ] Confirm no token or credential is logged or committed.
+- The En / ع language toggle in the topbar is visual only; there is no translation or right-to-left layout.
+- Staging data depends on the backend simulation, so charts can be empty when it is not running.
 
-### Step 8: Verify
-- [ ] `npm run build` and `npm run lint` pass.
-- [ ] Walk the flow: bad login shows an error, good login redirects, logged-out access to `/overview` redirects to `/signin`.
-- [ ] Check against real data once the simulation is running; otherwise against mock data.
-- [ ] Pagination, site switching, socket reconnect; dashboard loads in under 5 s.
-
-### Step 9: Ship
-- [ ] Write the README: overview, stack, setup and run, env vars, folder structure, decisions, known limitations.
-- [ ] Push to the public GitHub repo.
-- [ ] Deploy to Vercel; set `NEXT_PUBLIC_API_BASE_URL`; test the live URL end to end (login, dashboard, entries, sockets over `wss`).
-
-### Step 10: Submit
-- [ ] Submit via the "Kloudspot Frontend Software Engineer Technical Assessment" form: live demo URL, GitHub repo link, resume link.
-
-## 7. Definition of done
+## 8. Definition of done
 
 A user can log in, see live and historical occupancy, understand the demographic split, and inspect individual entry/exit records, all driven by the Swagger-defined APIs, deployed at a public URL with a public repo and README.
