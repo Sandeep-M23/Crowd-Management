@@ -45,10 +45,12 @@ export const LoginForm = () => {
       className='flex flex-col gap-5 p-6'
     >
       <TextField
-        label='Log In'
+        label='Email'
         required
+        type='email'
+        inputMode='email'
         autoComplete='username'
-        placeholder='Enter your log in ID'
+        placeholder='Enter your email address'
         error={errors.email?.message}
         {...register('email')}
       />
