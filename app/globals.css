@@ -27,13 +27,16 @@ body {
   border-radius: 9999px;
 }
 
-/* Sidebar background image from the design; the dark colour shows while it loads */
+/* Sidebar and splash background from the design. Under the image sits a tiny blurred copy of it,
+   so the splash is already teal while the full image downloads instead of flashing a flat dark colour */
 .sidebar-bg {
   background-color: #14211f;
-  background-image: url('/assets/img/sidebar-wrapper.png');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-image:
+    url('/assets/img/sidebar-wrapper.webp'),
+    url('data:image/jpeg;base64,/9j/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAA4ABADASIAAhEBAxEB/8QAGAABAQEBAQAAAAAAAAAAAAAAAQMAAgb/xAAZEAEBAQEBAQAAAAAAAAAAAAAAARICIUH/xAAWAQEBAQAAAAAAAAAAAAAAAAACAwT/xAAYEQEBAQEBAAAAAAAAAAAAAAAAAQIRA//aAAwDAQACEQMRAD8A8Xk5dzk5LiN9FJDk8u/ikjHrVSlOkp0deD1W4RlOmYGvkf/Z');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
 }
 
 @keyframes live-pulse {
