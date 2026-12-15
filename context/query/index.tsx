@@ -1,7 +1,7 @@
 'use client';
 
 import { shouldRetry } from '@/utils/helpers/others/retry';
-import { getErrorMessage } from '@/utils/services/axios/error';
+import { getErrorMessage, isSessionExpired } from '@/utils/services/axios/error';
 import {
   MutationCache,
   QueryCache,
@@ -15,6 +15,8 @@ const makeClient = () =>
   new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
+        // An expired session is reported by the session handler, which signs the user out
+        if (isSessionExpired(error)) return;
         if (query.state.data !== undefined) toast.error(getErrorMessage(error));
       },
     }),

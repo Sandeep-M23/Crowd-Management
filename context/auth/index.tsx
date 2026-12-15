@@ -3,15 +3,19 @@
 import type { TAuthContext } from '@/@types/context/auth-context.types';
 import { COOKIES } from '@/utils/constants/others/cookies';
 import { PATH } from '@/utils/constants/others/paths';
+import { getTokenExpiry } from '@/utils/helpers/others/jwt';
+import { setSessionExpiredHandler } from '@/utils/services/axios/session';
 import { useQueryClient } from '@tanstack/react-query';
 import Cookies from 'js-cookie';
 import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
@@ -22,6 +26,8 @@ export const AuthProvider = ({ children }: TChildren) => {
   const queryClient = useQueryClient();
 
   const [isAuthenticated, setAuthenticated] = useState(false);
+  // Several requests can fail together when a token expires, but the user should only be told once
+  const expiredRef = useRef(false);
 
   useEffect(() => {
     setAuthenticated(Boolean(Cookies.get(COOKIES.AUTH_TOKEN)));
@@ -37,6 +43,9 @@ export const AuthProvider = ({ children }: TChildren) => {
         sameSite: 'strict',
         secure: window.location.protocol === 'https:',
       });
+
+      // A new session can expire again
+      expiredRef.current = false;
 
       // Mark the user as signed in in context
       setAuthenticated(true);
@@ -61,6 +70,29 @@ export const AuthProvider = ({ children }: TChildren) => {
     // Go to the login page without keeping this page in history
     router.replace(PATH.LOGIN);
   }, [router, queryClient]);
+
+  // The token has expired: tell the user, then sign out straight away
+  const handleExpired = useCallback(() => {
+    if (expiredRef.current) return;
+    expiredRef.current = true;
+
+    toast.error('Your session has expired. Please log in again.');
+    signOut();
+  }, [signOut]);
+
+  // Let the API client and the socket report a rejected token
+  useEffect(() => setSessionExpiredHandler(handleExpired), [handleExpired]);
+
+  // End the session at the token's own expiry time, even when the user is idle and nothing is requested
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    const expiresAt = getTokenExpiry(Cookies.get(COOKIES.AUTH_TOKEN));
+    if (!expiresAt) return;
+
+    const timer = setTimeout(handleExpired, Math.max(expiresAt - Date.now(), 0));
+    return () => clearTimeout(timer);
+  }, [isAuthenticated, handleExpired]);
 
   const value = useMemo(
     () => ({ isAuthenticated, signIn, signOut }),

@@ -1,8 +1,9 @@
 import type { TErrorBody } from '@/@types/api/error.types';
 import { COOKIES } from '@/utils/constants/others/cookies';
-import { clearCookies } from '@/utils/helpers/others/cookies';
 import axios, { type AxiosError } from 'axios';
 import Cookies from 'js-cookie';
+import { isSessionExpired } from './error';
+import { notifySessionExpired } from './session';
 
 // Only 2xx counts as success; anything else rejects
 const checkStatus = (status: number) => status >= 200 && status < 300;
@@ -25,12 +26,9 @@ client.interceptors.request.use((config) => {
 client.interceptors.response.use(
   (res) => res,
   (error: AxiosError<TErrorBody>) => {
-    // An invalid session ends here, except on the login call where 401 just means wrong credentials
-    if (
-      error.response?.status === 401 &&
-      !error.config?.url?.includes('/auth/login')
-    ) {
-      clearCookies();
+    // An expired or invalid token ends the session, except on the login call where 401 just means wrong credentials
+    if (isSessionExpired(error) && !error.config?.url?.includes('/auth/login')) {
+      notifySessionExpired();
     }
     return Promise.reject(error);
   },
