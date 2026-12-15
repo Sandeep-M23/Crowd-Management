@@ -3,9 +3,11 @@ import type { TAlertItem } from '@/@types/pages/overview.types';
 
 type TRaw = Record<string, unknown>;
 
+// Narrows an unknown payload to a plain object, or null when it is anything else
 const asRecord = (data: unknown): TRaw | null =>
   data && typeof data === 'object' ? (data as TRaw) : null;
 
+// First non-empty string found under any of the given keys, since the server's field names vary
 const pickString = (raw: TRaw, keys: string[]) => {
   for (const key of keys) {
     const value = raw[key];
@@ -14,6 +16,7 @@ const pickString = (raw: TRaw, keys: string[]) => {
   return undefined;
 };
 
+// First finite number found under any of the given keys
 const pickNumber = (raw: TRaw, keys: string[]) => {
   for (const key of keys) {
     const value = raw[key];
@@ -22,6 +25,7 @@ const pickNumber = (raw: TRaw, keys: string[]) => {
   return undefined;
 };
 
+// Anything that is not high or medium is shown as low
 const toSeverity = (value?: string): TSeverity => {
   const v = value?.toLowerCase();
   return v === 'high' || v === 'medium' ? v : 'low';
@@ -47,6 +51,7 @@ export const parseAlert = (data: unknown): (TAlertItem & { siteId?: string }) | 
   };
 };
 
+// Reads the site occupancy count from a live_occupancy event; null when the payload has no usable number
 export const parseLiveOccupancy = (data: unknown) => {
   if (typeof data === 'number') return { value: data };
 
