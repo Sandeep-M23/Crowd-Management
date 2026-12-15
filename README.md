@@ -80,6 +80,8 @@ middleware.ts             redirects unauthenticated users to /login
 
 ## Deploying
 
+Live: https://kloudspot-crowd-management-one.vercel.app
+
 The app is a standard Next.js build and deploys on Vercel. Set `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_SOCKET_URL` in the project environment variables, then deploy.
 
 ## Known limitations
