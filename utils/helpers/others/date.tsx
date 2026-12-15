@@ -2,11 +2,10 @@ import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
 import type { TDateRangeKey } from '@/@types/pages/overview.types';
+import { DATE_FORMAT } from '@/utils/constants/others/date';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
-
-const DATE_FORMAT = 'YYYY-MM-DD';
 
 // Day boundaries follow the site's timezone, not the browser's
 export const todayDate = (tz: string) => dayjs().tz(tz).format(DATE_FORMAT);
@@ -18,6 +17,7 @@ export const resolveDate = (key: TDateRangeKey, tz: string) => {
   return key;
 };
 
+// Moves a YYYY-MM-DD day forward or back by whole days, e.g. -1 for the day before
 export const shiftDate = (date: string, days: number) =>
   dayjs(date).add(days, 'day').format(DATE_FORMAT);
 
@@ -44,15 +44,19 @@ export const formatRangeLabel = (key: TDateRangeKey) => {
   return dayjs(key).format('DD MMM YYYY');
 };
 
+// Hour label for chart axes in the site's timezone, e.g. 9:00
 export const formatHour = (utcMs: number, tz: string) => dayjs(utcMs).tz(tz).format('H:mm');
 
+// Time of day for the entries table in the site's timezone, e.g. 02:51 PM
 export const formatClock = (utcMs: number, tz: string) => dayjs(utcMs).tz(tz).format('hh:mm A');
 
+// Date and time for an alert card, split so the time can be styled separately
 export const formatStamp = (utcMs: number, tz: string) => {
   const d = dayjs(utcMs).tz(tz);
   return { date: d.format('MMMM DD YYYY'), time: d.format('HH:mm') };
 };
 
+// Average dwell time for the summary card, e.g. 20min 45sec
 export const formatDwell = (minutes: number) => {
   const total = Math.round(minutes * 60);
   const m = Math.floor(total / 60);
@@ -66,6 +70,7 @@ export const formatDwellClock = (minutes: number) => {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 };
 
+// Whole-number change from previous to current; a zero baseline counts as 100% growth, or 0% when both are zero
 export const percentChange = (current: number, previous: number) => {
   if (!previous) return current ? 100 : 0;
   return Math.round(((current - previous) / previous) * 100);
