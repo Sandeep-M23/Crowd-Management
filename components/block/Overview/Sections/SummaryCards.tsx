@@ -18,9 +18,13 @@ type TStatBlock = {
   override?: number | null;
 };
 
-const Change = ({ change, against }: { change: number | null; against: string }) => {
+const Change = ({ change, against }: { change: TStat['change']; against: string }) => {
   // The comparison loads separately, so it may arrive after the value
   if (change === null) return <Skeleton className='mt-3 h-10 w-36' />;
+
+  if (change === 'none') {
+    return <p className='mt-3 text-sm text-muted'>No data {against} to compare</p>;
+  }
 
   const up = change >= 0;
   const Icon = up ? TrendingUp : TrendingDown;

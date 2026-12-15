@@ -1,70 +1,54 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import type { TEntryRecord } from '@/@types/pages/entries.types';
-import { Pagination } from '@/components/shared/Pagination';
+import { useState } from 'react';
 import { DateRangeSelect } from '@/components/shared/DateRangeSelect';
+import { Pagination } from '@/components/shared/Pagination';
 import { useSite } from '@/context/site';
-import { useLoading } from '@/hooks/useLoading';
-import { handleEntries } from '@/utils/apis/analytics';
+import { useEntries } from '@/hooks/queries/useEntries';
 import { PAGE_SIZE } from '@/utils/constants/others/config';
-import { getRange, todayInput } from '@/utils/helpers/others/date';
+import { resolveDate, todayDate } from '@/utils/helpers/others/date';
 import { EntriesTable } from './Sections/EntriesTable';
 
 export const Entries = () => {
   const { site, range, setRange } = useSite();
-  const { loading, setLoading } = useLoading();
-  const [records, setRecords] = useState<TEntryRecord[]>([]);
-  const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
+  const tz = site?.timezone ?? 'UTC';
+  const date = resolveDate(range, tz);
 
-  // A new site or day always starts from the first page
-  useEffect(() => {
-    setPage(1);
-  }, [site?.siteId, range]);
+  // The page is remembered together with the site and day it belongs to, so changing either starts again at page 1
+  const scope = `${site?.siteId}|${date}`;
+  const [paging, setPaging] = useState({ scope, page: 1 });
+  const page = paging.scope === scope ? paging.page : 1;
 
-  useEffect(() => {
-    if (!site) return;
-    let active = true;
-
-    const load = async () => {
-      const { current } = getRange(range, site.timezone);
-      const result = await handleEntries({
-        payload: { siteId: site.siteId, ...current, pageNumber: page, pageSize: PAGE_SIZE },
-        setLoading,
-      });
-      if (!active) return;
-
-      if (result?.status === 200) {
-        setRecords(result.data.records);
-        setTotalPages(Math.max(result.data.totalPages, 1));
-      } else {
-        setRecords([]);
-      }
-    };
-
-    load();
-    return () => {
-      active = false;
-    };
-  }, [site, range, page, setLoading]);
+  const { data, isPending, isError, isPlaceholderData, refetch } = useEntries({
+    site,
+    date,
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
   return (
     <div className='flex flex-col gap-4'>
       {/* Page header */}
       <div className='flex items-center justify-between'>
         <h2 className='text-xl font-medium'>Crowd Entries</h2>
-        <DateRangeSelect value={range} onChange={setRange} max={todayInput(site?.timezone ?? 'UTC')} />
+        <DateRangeSelect value={range} onChange={setRange} max={todayDate(tz)} />
       </div>
 
       <EntriesTable
-        records={records}
-        timezone={site?.timezone ?? 'UTC'}
-        loading={loading.entries ?? true}
+        records={data?.records ?? []}
+        timezone={tz}
+        loading={isPending}
+        error={isError && !data}
+        refreshing={isPlaceholderData}
+        onRetry={() => refetch()}
         rows={PAGE_SIZE}
       />
 
-      <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+      <Pagination
+        page={page}
+        totalPages={Math.max(data?.totalPages ?? 1, 1)}
+        onChange={(next) => setPaging({ scope, page: next })}
+      />
     </div>
   );
 };

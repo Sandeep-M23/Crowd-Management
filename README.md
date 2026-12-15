@@ -56,7 +56,7 @@ utils/
   constants/others/       paths, cookie names, page titles, config
   forms/                  zod schemas and defaults
   helpers/others/         date, socket payload parsing, class names
-  services/               axios client, error toasts
+  services/               axios client with shared request and error handling
 middleware.ts             redirects unauthenticated users to /login
 ```
 

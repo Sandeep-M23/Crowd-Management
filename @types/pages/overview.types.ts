@@ -16,8 +16,9 @@ export type TLoad<T> = { state: 'loading' } | { state: 'error' } | { state: 'ok'
 
 export type TStat = {
   value: TLoad<number>;
-  // Percentage against the previous day; null until that comparison has loaded
-  change: number | null;
+  // Percentage against the previous day; null while that comparison loads,
+  // 'none' when the previous day has nothing to compare against
+  change: number | 'none' | null;
 };
 
 export type TSummary = {

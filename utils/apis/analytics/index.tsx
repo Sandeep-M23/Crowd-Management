@@ -7,68 +7,23 @@ import type {
   TOccupancyResponse,
   TRangePayload,
 } from '@/@types/api/analytics.types';
-import { handleError } from '@/utils/services/handleError';
-import { http } from '@/utils/services/http';
+import { postData } from '@/utils/services';
 
-type TRangeCall = TLoadingProps & { payload: TRangePayload };
-type TEntriesCall = TLoadingProps & { payload: TEntriesPayload };
+type TRangeCall = TCallOptions & { payload: TRangePayload };
+type TEntriesCall = TCallOptions & { payload: TEntriesPayload };
 
-export const handleFootfall = async ({ payload, setLoading }: TRangeCall) => {
-  setLoading?.('footfall', true);
+// The signal lets TanStack Query cancel a request that is no longer needed
+export const handleFootfall = ({ payload, signal }: TRangeCall) =>
+  postData<TFootfallResponse>('/analytics/footfall', payload, { signal });
 
-  try {
-    return await http.post<TFootfallResponse>('/analytics/footfall', payload);
-  } catch (error) {
-    handleError(error, 'Could not load footfall');
-  } finally {
-    setLoading?.('footfall', false);
-  }
-};
+export const handleDwell = ({ payload, signal }: TRangeCall) =>
+  postData<TDwellResponse>('/analytics/dwell', payload, { signal });
 
-export const handleDwell = async ({ payload, setLoading }: TRangeCall) => {
-  setLoading?.('dwell', true);
+export const handleOccupancy = ({ payload, signal }: TRangeCall) =>
+  postData<TOccupancyResponse>('/analytics/occupancy', payload, { signal });
 
-  try {
-    return await http.post<TDwellResponse>('/analytics/dwell', payload);
-  } catch (error) {
-    handleError(error, 'Could not load dwell time');
-  } finally {
-    setLoading?.('dwell', false);
-  }
-};
+export const handleDemographics = ({ payload, signal }: TRangeCall) =>
+  postData<TDemographicsResponse>('/analytics/demographics', payload, { signal });
 
-export const handleOccupancy = async ({ payload, setLoading }: TRangeCall) => {
-  setLoading?.('occupancy', true);
-
-  try {
-    return await http.post<TOccupancyResponse>('/analytics/occupancy', payload);
-  } catch (error) {
-    handleError(error, 'Could not load occupancy');
-  } finally {
-    setLoading?.('occupancy', false);
-  }
-};
-
-export const handleDemographics = async ({ payload, setLoading }: TRangeCall) => {
-  setLoading?.('demographics', true);
-
-  try {
-    return await http.post<TDemographicsResponse>('/analytics/demographics', payload);
-  } catch (error) {
-    handleError(error, 'Could not load demographics');
-  } finally {
-    setLoading?.('demographics', false);
-  }
-};
-
-export const handleEntries = async ({ payload, setLoading }: TEntriesCall) => {
-  setLoading?.('entries', true);
-
-  try {
-    return await http.post<TEntriesResponse>('/analytics/entry-exit', payload);
-  } catch (error) {
-    handleError(error, 'Could not load entries');
-  } finally {
-    setLoading?.('entries', false);
-  }
-};
+export const handleEntries = ({ payload, signal }: TEntriesCall) =>
+  postData<TEntriesResponse>('/analytics/entry-exit', payload, { signal });

@@ -1,130 +1,100 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import type { TSite } from '@/@types/api/sites.types';
 import type {
   TDateRangeKey,
-  TDemographicsPoint,
   TLoad,
   TStat,
   TSummary,
-  TTrendPoint,
 } from '@/@types/pages/overview.types';
 import {
-  handleDemographics,
-  handleDwell,
-  handleFootfall,
-  handleOccupancy,
-} from '@/utils/apis/analytics';
-import { REFRESH_MS } from '@/utils/constants/others/config';
-import { formatHour, getRange, percentChange } from '@/utils/helpers/others/date';
+  useDemographics,
+  useDwell,
+  useFootfall,
+  useOccupancy,
+} from '@/hooks/queries/useAnalytics';
+import {
+  formatHour,
+  percentChange,
+  resolveDate,
+  shiftDate,
+  todayDate,
+} from '@/utils/helpers/others/date';
 
-const LOADING = { state: 'loading' } as const;
+// Maps a query's state to the loading / error / ok shape the sections render
+const toLoad = <R, T>(
+  data: R | undefined,
+  isError: boolean,
+  pick: (data: R) => T,
+): TLoad<T> => {
+  if (data !== undefined) return { state: 'ok', data: pick(data) };
+  return isError ? { state: 'error' } : { state: 'loading' };
+};
 
-type TResponse<T> = { status: number; data: T } | undefined;
+const stat = (value: TLoad<number>, previous: TLoad<number>): TStat => {
+  if (value.state !== 'ok' || previous.state !== 'ok') return { value, change: null };
 
-const toLoad = <T, R>(res: TResponse<R>, pick: (data: R) => T): TLoad<T> =>
-  res?.status === 200 ? { state: 'ok', data: pick(res.data) } : { state: 'error' };
+  // A percentage against zero says nothing, so the card shows that there is no baseline
+  return {
+    value,
+    change: previous.data === 0 ? 'none' : percentChange(value.data, previous.data),
+  };
+};
 
-const stat = (value: TLoad<number>, previous: TLoad<number>): TStat => ({
-  value,
-  change:
-    value.state === 'ok' && previous.state === 'ok' ? percentChange(value.data, previous.data) : null,
-});
-
-// The API can take many seconds per call, so each figure loads and renders on its own
+// Every figure is its own cached query, so each one renders as soon as it arrives
 export const useOverviewData = (site: TSite | null, range: TDateRangeKey) => {
-  const [occ, setOcc] = useState<TLoad<TTrendPoint[]>>(LOADING);
-  const [occPrev, setOccPrev] = useState<TLoad<number>>(LOADING);
-  const [foot, setFoot] = useState<TLoad<number>>(LOADING);
-  const [footPrev, setFootPrev] = useState<TLoad<number>>(LOADING);
-  const [dwell, setDwell] = useState<TLoad<number>>(LOADING);
-  const [dwellPrev, setDwellPrev] = useState<TLoad<number>>(LOADING);
-  const [demo, setDemo] = useState<TLoad<TDemographicsPoint[]>>(LOADING);
+  const tz = site?.timezone ?? 'UTC';
+  const date = resolveDate(range, tz);
+  const prevDate = shiftDate(date, -1);
+  // When viewing today, the comparison runs up to the same time of day yesterday
+  const matchToday = date === todayDate(tz);
 
-  // Ignores responses that belong to a site or day the user has already left
-  const runId = useRef(0);
-  const invalidate = useCallback(() => {
-    runId.current += 1;
-  }, []);
+  const occ = useOccupancy({ site, date });
+  const occPrev = useOccupancy({ site, date: prevDate, matchToday });
+  const foot = useFootfall({ site, date });
+  const footPrev = useFootfall({ site, date: prevDate, matchToday });
+  const dwell = useDwell({ site, date });
+  const dwellPrev = useDwell({ site, date: prevDate, matchToday });
+  const demo = useDemographics({ site, date });
 
-  const load = useCallback(
-    (reset: boolean) => {
-      if (!site) return;
-      const id = ++runId.current;
-      const { current, previous } = getRange(range, site.timezone);
-      const payload = (r: { fromUtc: number; toUtc: number }) => ({ siteId: site.siteId, ...r });
-      const fresh = () => id === runId.current;
-
-      if (reset) {
-        [setOcc, setOccPrev, setFoot, setFootPrev, setDwell, setDwellPrev, setDemo].forEach((set) =>
-          set(LOADING as never),
-        );
-      }
-
-      handleOccupancy({ payload: payload(current) }).then((res) => {
-        if (!fresh()) return;
-        setOcc(
-          toLoad(res, (d) =>
-            d.buckets.map((b) => ({ label: formatHour(b.utc, site.timezone), value: b.avg })),
-          ),
-        );
-      });
-      handleOccupancy({ payload: payload(previous) }).then((res) => {
-        if (fresh()) setOccPrev(toLoad(res, (d) => d.buckets.at(-1)?.avg ?? 0));
-      });
-
-      handleFootfall({ payload: payload(current) }).then((res) => {
-        if (fresh()) setFoot(toLoad(res, (d) => d.footfall));
-      });
-      handleFootfall({ payload: payload(previous) }).then((res) => {
-        if (fresh()) setFootPrev(toLoad(res, (d) => d.footfall));
-      });
-
-      handleDwell({ payload: payload(current) }).then((res) => {
-        if (fresh()) setDwell(toLoad(res, (d) => d.avgDwellMinutes));
-      });
-      handleDwell({ payload: payload(previous) }).then((res) => {
-        if (fresh()) setDwellPrev(toLoad(res, (d) => d.avgDwellMinutes));
-      });
-
-      handleDemographics({ payload: payload(current) }).then((res) => {
-        if (!fresh()) return;
-        setDemo(
-          toLoad(res, (d) =>
-            d.buckets.map((b) => ({
-              label: formatHour(b.utc, site.timezone),
-              male: b.male,
-              female: b.female,
-            })),
-          ),
-        );
-      });
-    },
-    [site, range],
+  const occupancy = useMemo(
+    () =>
+      toLoad(occ.data, occ.isError, (d) =>
+        d.buckets.map((b) => ({ label: formatHour(b.utc, tz), value: b.avg })),
+      ),
+    [occ.data, occ.isError, tz],
   );
 
-  // A new site or day starts from scratch; the minute refresh keeps what is on screen
-  useEffect(() => {
-    load(true);
-    const timer = setInterval(() => load(false), REFRESH_MS);
-    return () => {
-      clearInterval(timer);
-      invalidate();
-    };
-  }, [load, invalidate]);
+  const demographics = useMemo(
+    () =>
+      toLoad(demo.data, demo.isError, (d) =>
+        d.buckets.map((b) => ({
+          label: formatHour(b.utc, tz),
+          male: b.male,
+          female: b.female,
+        })),
+      ),
+    [demo.data, demo.isError, tz],
+  );
 
   // The latest occupancy bucket is the live figure
-  const live = useMemo<TLoad<number>>(
-    () => (occ.state === 'ok' ? { state: 'ok', data: occ.data.at(-1)?.value ?? 0 } : occ),
-    [occ],
-  );
+  const lastBucket = (data?: { buckets: { avg: number }[] }) => data?.buckets.at(-1)?.avg ?? 0;
 
   const summary: TSummary = {
-    liveOccupancy: stat(live, occPrev),
-    footfall: stat(foot, footPrev),
-    avgDwell: stat(dwell, dwellPrev),
+    liveOccupancy: stat(
+      toLoad(occ.data, occ.isError, lastBucket),
+      toLoad(occPrev.data, occPrev.isError, lastBucket),
+    ),
+    footfall: stat(
+      toLoad(foot.data, foot.isError, (d) => d.footfall),
+      toLoad(footPrev.data, footPrev.isError, (d) => d.footfall),
+    ),
+    avgDwell: stat(
+      toLoad(dwell.data, dwell.isError, (d) => d.avgDwellMinutes),
+      toLoad(dwellPrev.data, dwellPrev.isError, (d) => d.avgDwellMinutes),
+    ),
   };
 
-  return { summary, occupancy: occ, demographics: demo };
+  return { summary, occupancy, demographics };
 };

@@ -1,17 +1,11 @@
 import type { TLoginPayload, TLoginResponse } from '@/@types/api/auth.types';
-import { http } from '@/utils/services/http';
+import { postData } from '@/utils/services';
 
-type THandleUserLogin = TLoadingProps & { payload: TLoginPayload };
+// Resolves to the token; a wrong password rejects with an ApiError (401)
+export const handleUserLogin = async (payload: TLoginPayload) => {
+  const data = await postData<TLoginResponse | string>('/auth/login', payload);
+  const token = typeof data === 'string' ? data : (data.token ?? data.accessToken);
 
-export const handleUserLogin = async ({ payload, setLoading }: THandleUserLogin) => {
-  setLoading?.('login', true);
-
-  try {
-    return await http.post<TLoginResponse>('/auth/login', payload);
-  } catch (error) {
-    // The form shows the failure inline, so no toast here
-    return (error as { response?: { status: number } }).response;
-  } finally {
-    setLoading?.('login', false);
-  }
+  if (!token) throw new Error('The login response did not include a token');
+  return token;
 };

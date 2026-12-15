@@ -1,5 +1,6 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
@@ -14,6 +15,7 @@ const TOKEN_DAYS = 1 / 24;
 
 export const AuthProvider = ({ children }: TChildren) => {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [isAuthenticated, setAuthenticated] = useState(false);
 
   useEffect(() => {
@@ -37,9 +39,11 @@ export const AuthProvider = ({ children }: TChildren) => {
   const signOut = useCallback(() => {
     Cookies.remove(COOKIES.AUTH_TOKEN);
     Cookies.remove(COOKIES.SITE_ID);
+    // Cached data belongs to the signed-in user, so none of it may outlive the session
+    queryClient.clear();
     setAuthenticated(false);
     router.replace(PATH.LOGIN);
-  }, [router]);
+  }, [router, queryClient]);
 
   const value = useMemo(() => ({ isAuthenticated, signIn, signOut }), [isAuthenticated, signIn, signOut]);
 

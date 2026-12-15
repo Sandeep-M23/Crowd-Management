@@ -1,12 +1,13 @@
 'use client';
 
+import { useQuery } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { TAlertsContext } from '@/@types/context/alerts-context.types';
 import type { TAlertItem } from '@/@types/pages/overview.types';
-import { useSocket } from '@/hooks/useSocket';
 import { useSite } from '@/context/site';
-import { handleEntries } from '@/utils/apis/analytics';
-import { getRange } from '@/utils/helpers/others/date';
+import { entriesQuery } from '@/hooks/queries/useEntries';
+import { useSocket } from '@/hooks/useSocket';
+import { todayDate } from '@/utils/helpers/others/date';
 import { parseAlert, parseLiveOccupancy } from '@/utils/helpers/others/socket';
 
 const AlertsContext = createContext<TAlertsContext | null>(null);
@@ -15,7 +16,7 @@ const MAX_ALERTS = 50;
 
 export const AlertsProvider = ({ children }: TChildren) => {
   const { site } = useSite();
-  const [alerts, setAlerts] = useState<TAlertItem[]>([]);
+  const [liveAlerts, setLiveAlerts] = useState<TAlertItem[]>([]);
   const [liveOccupancy, setLiveOccupancy] = useState<number | null>(null);
   const [open, setOpenState] = useState(false);
   const [unread, setUnread] = useState(false);
@@ -23,47 +24,45 @@ export const AlertsProvider = ({ children }: TChildren) => {
 
   siteIdRef.current = site?.siteId ?? null;
 
-  // Recent entries seed the drawer so it is not empty before the first socket event
-  useEffect(() => {
-    if (!site) return;
-    let active = true;
-    setAlerts([]);
-    setLiveOccupancy(null);
+  // Recent entries fill the drawer before the first socket event; this is the same cached query the entries page uses
+  const { data } = useQuery(
+    entriesQuery({ site, date: todayDate(site?.timezone ?? 'UTC'), page: 1, pageSize: 15 }),
+  );
 
-    const seed = async () => {
-      const { current } = getRange('today', site.timezone);
-      const result = await handleEntries({
-        payload: { siteId: site.siteId, ...current, pageNumber: 1, pageSize: 15 },
-      });
-      if (!active || result?.status !== 200) return;
-
-      const items: TAlertItem[] = result.data.records.map((r) => ({
+  const seeded = useMemo<TAlertItem[]>(
+    () =>
+      (data?.records ?? []).map((r) => ({
         id: `${r.personId}-${r.entryUtc}`,
         at: r.entryUtc,
         title: `${r.personName} Entered`,
         zone: r.zoneName ?? 'Unknown zone',
         severity: r.severity === 'high' || r.severity === 'medium' ? r.severity : 'low',
-      }));
-      setAlerts((prev) => (prev.length ? prev : items));
-    };
+      })),
+    [data],
+  );
 
-    seed();
-    return () => {
-      active = false;
-    };
-  }, [site]);
+  const alerts = useMemo(() => {
+    const liveIds = new Set(liveAlerts.map((a) => a.id));
+    return [...liveAlerts, ...seeded.filter((a) => !liveIds.has(a.id))].slice(0, MAX_ALERTS);
+  }, [liveAlerts, seeded]);
 
-  const onAlert = useCallback((data: unknown) => {
-    const alert = parseAlert(data);
+  // Live state belongs to one site, so switching site starts it over
+  useEffect(() => {
+    setLiveAlerts([]);
+    setLiveOccupancy(null);
+  }, [site?.siteId]);
+
+  const onAlert = useCallback((payload: unknown) => {
+    const alert = parseAlert(payload);
     if (!alert) return;
     if (alert.siteId && siteIdRef.current && alert.siteId !== siteIdRef.current) return;
 
-    setAlerts((prev) => [alert, ...prev].slice(0, MAX_ALERTS));
+    setLiveAlerts((prev) => [alert, ...prev].slice(0, MAX_ALERTS));
     setUnread(true);
   }, []);
 
-  const onLiveOccupancy = useCallback((data: unknown) => {
-    const parsed = parseLiveOccupancy(data);
+  const onLiveOccupancy = useCallback((payload: unknown) => {
+    const parsed = parseLiveOccupancy(payload);
     if (!parsed) return;
     if (parsed.siteId && siteIdRef.current && parsed.siteId !== siteIdRef.current) return;
 

@@ -4,7 +4,7 @@ import { DateRangeSelect } from '@/components/shared/DateRangeSelect';
 import { useAlerts } from '@/context/alerts';
 import { useSite } from '@/context/site';
 import { useOverviewData } from '@/hooks/useOverviewData';
-import { todayInput } from '@/utils/helpers/others/date';
+import { todayDate } from '@/utils/helpers/others/date';
 import { DemographicsChart } from './Sections/DemographicsChart';
 import { DemographicsDonut } from './Sections/DemographicsDonut';
 import { OccupancyChart } from './Sections/OccupancyChart';
@@ -20,7 +20,7 @@ export const Overview = () => {
       {/* Page header */}
       <div className='flex items-center justify-between'>
         <h2 className='text-xl font-medium'>Overview</h2>
-        <DateRangeSelect value={range} onChange={setRange} max={todayInput(site?.timezone ?? 'UTC')} />
+        <DateRangeSelect value={range} onChange={setRange} max={todayDate(site?.timezone ?? 'UTC')} />
       </div>
 
       {/* Occupancy */}

@@ -6,24 +6,35 @@ import type { TDateRangeKey } from '@/@types/pages/overview.types';
 dayjs.extend(utc);
 dayjs.extend(timezone);
 
-const DAY = 24 * 60 * 60 * 1000;
+const DATE_FORMAT = 'YYYY-MM-DD';
 
 // Day boundaries follow the site's timezone, not the browser's
-export const getRange = (key: TDateRangeKey, tz: string) => {
+export const todayDate = (tz: string) => dayjs().tz(tz).format(DATE_FORMAT);
+
+// Turns 'today', 'yesterday' or a picked day into a plain YYYY-MM-DD, which makes a stable cache key
+export const resolveDate = (key: TDateRangeKey, tz: string) => {
+  if (key === 'today') return todayDate(tz);
+  if (key === 'yesterday') return dayjs.tz(todayDate(tz), tz).subtract(1, 'day').format(DATE_FORMAT);
+  return key;
+};
+
+export const shiftDate = (date: string, days: number) =>
+  dayjs(date).add(days, 'day').format(DATE_FORMAT);
+
+// A day still gets new data while it is today, or when it is the "same time yesterday" side of a comparison
+export const isLiveDay = (date: string, tz: string, matchToday = false) =>
+  matchToday || date === todayDate(tz);
+
+// UTC window for one day. Today stops at now; with matchToday a past day stops at the same time of day
+export const getDayWindow = (date: string, tz: string, matchToday = false) => {
+  const start = dayjs.tz(date, tz).startOf('day');
   const now = dayjs().tz(tz);
-  let start = now.startOf('day');
-  if (key === 'yesterday') start = start.subtract(1, 'day');
-  else if (key !== 'today') start = dayjs.tz(key, tz).startOf('day');
 
-  // The current day only runs up to now; any other day runs to its end
-  const end = start.isSame(now, 'day') ? now : start.endOf('day');
-  const fromUtc = start.valueOf();
-  const toUtc = end.valueOf();
+  let end = start.endOf('day');
+  if (start.isSame(now, 'day')) end = now;
+  else if (matchToday) end = start.add(now.diff(now.startOf('day'), 'millisecond'), 'millisecond');
 
-  return {
-    current: { fromUtc, toUtc },
-    previous: { fromUtc: fromUtc - DAY, toUtc: toUtc - DAY },
-  };
+  return { fromUtc: start.valueOf(), toUtc: end.valueOf() };
 };
 
 // Button label for the selected day
@@ -33,9 +44,7 @@ export const formatRangeLabel = (key: TDateRangeKey) => {
   return dayjs(key).format('DD MMM YYYY');
 };
 
-export const todayInput = (tz: string) => dayjs().tz(tz).format('YYYY-MM-DD');
-
-export const formatHour =(utcMs: number, tz: string) => dayjs(utcMs).tz(tz).format('H:mm');
+export const formatHour = (utcMs: number, tz: string) => dayjs(utcMs).tz(tz).format('H:mm');
 
 export const formatClock = (utcMs: number, tz: string) => dayjs(utcMs).tz(tz).format('hh:mm A');
 

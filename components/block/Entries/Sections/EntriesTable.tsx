@@ -1,11 +1,16 @@
 import type { TEntryRecord } from '@/@types/pages/entries.types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/utils/helpers/others/cn';
 import { formatClock, formatDwellClock } from '@/utils/helpers/others/date';
 
 type TEntriesTable = {
   records: TEntryRecord[];
   timezone: string;
   loading: boolean;
+  error: boolean;
+  // True while the previous page is still shown and the next one loads
+  refreshing: boolean;
+  onRetry: () => void;
   rows: number;
 };
 
@@ -19,8 +24,22 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase();
 
-export const EntriesTable = ({ records, timezone, loading, rows }: TEntriesTable) => (
-  <div className='overflow-x-auto rounded-lg border border-gray-300 bg-white'>
+export const EntriesTable = ({
+  records,
+  timezone,
+  loading,
+  error,
+  refreshing,
+  onRetry,
+  rows,
+}: TEntriesTable) => (
+  <div
+    className={cn(
+      'overflow-x-auto rounded-lg border border-gray-300 bg-white transition-opacity',
+      refreshing && 'opacity-60',
+    )}
+    aria-busy={loading || refreshing}
+  >
     <table className='w-full min-w-[720px] text-left text-sm'>
       <thead className='bg-gray-200'>
         <tr>
@@ -42,7 +61,18 @@ export const EntriesTable = ({ records, timezone, loading, rows }: TEntriesTable
             </tr>
           ))}
 
-        {!loading && records.length === 0 && (
+        {!loading && error && (
+          <tr>
+            <td colSpan={COLUMNS.length} className='px-6 py-10 text-center text-muted'>
+              Could not load entries.{' '}
+              <button type='button' onClick={onRetry} className='text-primary underline'>
+                Try again
+              </button>
+            </td>
+          </tr>
+        )}
+
+        {!loading && !error && records.length === 0 && (
           <tr>
             <td colSpan={COLUMNS.length} className='px-6 py-10 text-center text-muted'>
               No entries for this period.

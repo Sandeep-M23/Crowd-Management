@@ -2,20 +2,26 @@
 
 import { TextField } from '@/components/shared/TextField';
 import { useAuth } from '@/context/auth';
-import { useLoading } from '@/hooks/useLoading';
 import { handleUserLogin } from '@/utils/apis/auth';
+import { isApiError } from '@/utils/services/apiError';
 import { loginDefaults } from '@/utils/forms/defaults';
 import { loginSchema, type TLoginForm } from '@/utils/forms/schemas';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 export const LoginForm = () => {
   const { signIn } = useAuth();
-  const { loading, setLoading } = useLoading();
   const [showPassword, setShowPassword] = useState(false);
-  const [formError, setFormError] = useState('');
+
+  const login = useMutation({
+    mutationFn: handleUserLogin,
+    // A failed login is shown inline under the form, so it gets no toast
+    meta: { silent: true },
+    onSuccess: signIn,
+  });
 
   const {
     register,
@@ -26,31 +32,15 @@ export const LoginForm = () => {
     defaultValues: loginDefaults,
   });
 
-  const onSubmit = async (values: TLoginForm) => {
-    setFormError('');
-    const result = await handleUserLogin({ payload: values, setLoading });
-
-    if (result?.status === 200 && 'data' in result) {
-      const data = result.data as
-        | string
-        | { token?: string; accessToken?: string };
-      const token =
-        typeof data === 'string' ? data : (data.token ?? data.accessToken);
-
-      if (token) return signIn(token);
-      return setFormError('Sign in failed. Please try again.');
-    }
-
-    setFormError(
-      result?.status === 401
-        ? 'Invalid login ID or password.'
-        : 'Unable to sign in right now. Please try again.',
-    );
-  };
+  const formError = login.error
+    ? isApiError(login.error) && login.error.status === 401
+      ? 'Invalid login ID or password.'
+      : 'Unable to sign in right now. Please try again.'
+    : '';
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit((values) => login.mutate(values))}
       noValidate
       className='flex flex-col gap-5 p-6'
     >
@@ -94,10 +84,10 @@ export const LoginForm = () => {
 
       <button
         type='submit'
-        disabled={loading.login}
+        disabled={login.isPending}
         className='h-[42px] rounded-md bg-primary text-base text-white transition-colors hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-70'
       >
-        {loading.login ? 'Signing in…' : 'Login'}
+        {login.isPending ? 'Signing in…' : 'Login'}
       </button>
     </form>
   );

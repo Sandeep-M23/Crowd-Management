@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { IBM_Plex_Sans } from 'next/font/google';
 import { Toaster } from 'sonner';
 import { AuthProvider } from '@/context/auth';
+import { QueryProvider } from '@/context/query';
 import './globals.css';
 
 const plex = IBM_Plex_Sans({
@@ -19,7 +20,9 @@ export default function RootLayout({ children }: TChildren) {
   return (
     <html lang='en'>
       <body className={`${plex.variable} font-sans antialiased`}>
-        <AuthProvider>{children}</AuthProvider>
+        <QueryProvider>
+          <AuthProvider>{children}</AuthProvider>
+        </QueryProvider>
         <Toaster position='top-right' richColors />
       </body>
     </html>
